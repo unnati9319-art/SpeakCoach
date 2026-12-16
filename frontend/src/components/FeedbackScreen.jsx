@@ -87,19 +87,15 @@ export default function FeedbackScreen({
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center flex-grow space-y-6 animate-fade-in-up">
-        <div className="relative w-20 h-20">
+        <div className="relative w-16 h-16">
           <div className="absolute inset-0 rounded-full border-4 border-dark-600" />
           <div className="absolute inset-0 rounded-full border-4 border-primary-500 border-t-transparent animate-spin" />
-          <div
-            className="absolute inset-0 rounded-full border-4 border-secondary-500 border-b-transparent animate-spin"
-            style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}
-          />
         </div>
         <div className="text-center space-y-1.5">
-          <p className="text-primary-400 font-medium animate-pulse tracking-wide text-lg">
+          <p className="text-white font-medium tracking-wide text-base sm:text-lg">
             Transcribing &amp; analyzing your speech...
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs font-mono text-raygrey-300">
             Measuring pacing, pauses, filler words, and message clarity
           </p>
         </div>
@@ -110,29 +106,29 @@ export default function FeedbackScreen({
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center flex-grow text-center animate-fade-in-up">
-        <div className="bg-red-900/20 border border-red-500/30 text-red-400 p-6 rounded-xl mb-6 max-w-md backdrop-blur-md">
-          <AlertCircle className="mx-auto mb-3 text-red-500" size={32} />
-          <p className="text-base">{error}</p>
+        <div className="bg-primary-500/10 border border-primary-500/35 text-primary-200 p-6 rounded-xl mb-6 max-w-md">
+          <AlertCircle className="mx-auto mb-3 text-primary-500" size={30} />
+          <p className="text-sm sm:text-base">{error}</p>
         </div>
         <div className="flex flex-wrap justify-center gap-3">
           <button
             type="button"
             onClick={runAnalysis}
-            className="bg-primary-500 text-white px-6 py-3 rounded-xl hover:bg-primary-400 transition shadow-lg font-medium"
+            className="ray-btn-light px-6 py-2.5 rounded-xl font-semibold text-sm"
           >
             Retry Analysis
           </button>
           <button
             type="button"
             onClick={onRetrySameTopic}
-            className="bg-dark-700 border border-dark-border text-white px-6 py-3 rounded-xl hover:bg-dark-600 transition shadow-lg"
+            className="ray-card text-white px-6 py-2.5 rounded-xl hover:border-white/20 transition text-sm"
           >
             Re-record Topic
           </button>
           <button
             type="button"
             onClick={onNewTopic}
-            className="bg-dark-800 border border-dark-border text-slate-300 px-6 py-3 rounded-xl hover:text-white transition"
+            className="bg-dark-900 border border-dark-border text-raygrey-200 px-6 py-2.5 rounded-xl hover:text-white transition text-sm"
           >
             Pick Another Topic
           </button>
@@ -153,8 +149,8 @@ export default function FeedbackScreen({
       {/* Topic + Audio Playback */}
       <div className="space-y-3">
         {topic && (
-          <div className="px-4 py-2.5 rounded-xl bg-dark-900/50 border border-dark-border text-sm text-slate-300">
-            <span className="text-xs font-semibold uppercase tracking-wider text-primary-400 mr-2">
+          <div className="px-4 py-2.5 rounded-xl bg-dark-900/70 border border-dark-border text-sm text-raygrey-100">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-primary-400 mr-2">
               Topic:
             </span>
             {topic}
@@ -162,9 +158,9 @@ export default function FeedbackScreen({
         )}
 
         {recordingResult?.audioUrl && (
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 px-4 py-3 rounded-xl bg-dark-800/50 border border-dark-border">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-secondary-400 shrink-0">
-              <Volume2 size={15} />
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 px-4 py-3 rounded-xl ray-card">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-secondary-500 shrink-0">
+              <Volume2 size={14} />
               <span>Your Recording</span>
             </div>
             <audio
@@ -177,77 +173,86 @@ export default function FeedbackScreen({
       </div>
 
       {/* Scores & Encouragement Header */}
-      <div className="bg-dark-800/60 backdrop-blur-md p-6 rounded-2xl border border-dark-border flex flex-col sm:flex-row items-center gap-6 shadow-[0_4px_30px_rgba(0,0,0,0.4)]">
+      <div className="ray-card p-6 rounded-2xl flex flex-col sm:flex-row items-center gap-6">
         <div className="flex items-center gap-4 shrink-0">
-          <div className="relative w-24 h-24 flex flex-col items-center justify-center rounded-full border border-dark-border bg-gradient-to-br from-dark-800 to-dark-900">
-            <span className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-slate-400">
+          <div className="relative w-24 h-24 flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-dark-900">
+            <span className="text-3xl font-mono font-bold text-white">
               {fluencyScore}
-              <span className="text-xs text-slate-500">/10</span>
+              <span className="text-xs text-raygrey-300">/10</span>
             </span>
-            <span className="text-[10px] uppercase tracking-wider text-primary-400 mt-0.5">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-primary-400 mt-0.5">
               Fluency
             </span>
           </div>
 
-          <div className="relative w-24 h-24 flex flex-col items-center justify-center rounded-full border border-dark-border bg-gradient-to-br from-dark-800 to-dark-900">
-            <span className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-slate-400">
+          <div className="relative w-24 h-24 flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-dark-900">
+            <span className="text-3xl font-mono font-bold text-white">
               {clarityScore}
-              <span className="text-xs text-slate-500">/10</span>
+              <span className="text-xs text-raygrey-300">/10</span>
             </span>
-            <span className="text-[10px] uppercase tracking-wider text-secondary-400 mt-0.5">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-secondary-500 mt-0.5">
               Clarity
             </span>
           </div>
         </div>
 
         <div className="text-center sm:text-left">
-          <h2 className="text-xl font-bold text-white mb-1.5 tracking-wide">Coach Summary</h2>
-          <p className="text-slate-300 leading-relaxed text-base">{feedback.encouragement}</p>
+          <h2 className="text-lg font-semibold text-white mb-1.5 tracking-[-0.01em]">
+            Coach Summary
+          </h2>
+          <p className="text-raygrey-100 leading-relaxed text-sm sm:text-base">
+            {feedback.encouragement}
+          </p>
         </div>
       </div>
 
       {/* Measured Delivery Metrics */}
       <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-dark-800/40 border border-dark-border rounded-xl p-4">
-          <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-1">
-            <Gauge size={14} className="text-secondary-400" />
+        <div className="ray-card rounded-xl p-4">
+          <div className="flex items-center gap-1.5 text-xs text-raygrey-200 mb-1">
+            <Gauge size={14} className="text-secondary-500" />
             <span>Pace</span>
           </div>
-          <div className="text-2xl font-bold text-white">
-            {metrics.wpm || 0} <span className="text-xs font-normal text-slate-400">WPM</span>
+          <div className="text-2xl font-mono font-bold text-white">
+            {metrics.wpm || 0}{' '}
+            <span className="text-xs font-normal text-raygrey-300">WPM</span>
           </div>
-          <div className="text-[11px] text-slate-500 mt-0.5">{metrics.paceLabel || '—'}</div>
+          <div className="text-[11px] text-raygrey-300 mt-0.5">{metrics.paceLabel || '—'}</div>
         </div>
 
-        <div className="bg-dark-800/40 border border-dark-border rounded-xl p-4">
-          <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-1">
+        <div className="ray-card rounded-xl p-4">
+          <div className="flex items-center gap-1.5 text-xs text-raygrey-200 mb-1">
             <PauseCircle size={14} className="text-primary-400" />
             <span>Pauses</span>
           </div>
-          <div className="text-2xl font-bold text-white">{metrics.pauseCount ?? 0}</div>
-          <div className="text-[11px] text-slate-500 mt-0.5">
-            {metrics.longPauseCount ?? 0} long • max {metrics.longestPauseSec ?? 0}s
+          <div className="text-2xl font-mono font-bold text-white">
+            {metrics.pauseCount ?? 0}
+          </div>
+          <div className="text-[11px] text-raygrey-300 mt-0.5">
+            {metrics.longPauseCount ?? 0} long · max {metrics.longestPauseSec ?? 0}s
           </div>
         </div>
 
-        <div className="bg-dark-800/40 border border-dark-border rounded-xl p-4">
-          <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-1">
-            <AlertCircle size={14} className="text-amber-400" />
+        <div className="ray-card rounded-xl p-4">
+          <div className="flex items-center gap-1.5 text-xs text-raygrey-200 mb-1">
+            <AlertCircle size={14} className="text-primary-500" />
             <span>Filler Words</span>
           </div>
-          <div className="text-2xl font-bold text-white">{fillerCount}</div>
-          <div className="text-[11px] text-slate-500 mt-0.5">
+          <div className="text-2xl font-mono font-bold text-white">{fillerCount}</div>
+          <div className="text-[11px] text-raygrey-300 mt-0.5">
             {metrics.fillersPerMinute ?? 0} per min
           </div>
         </div>
 
-        <div className="bg-dark-800/40 border border-dark-border rounded-xl p-4">
-          <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-1">
-            <FileText size={14} className="text-slate-300" />
+        <div className="ray-card rounded-xl p-4">
+          <div className="flex items-center gap-1.5 text-xs text-raygrey-200 mb-1">
+            <FileText size={14} className="text-mint-400" />
             <span>Words</span>
           </div>
-          <div className="text-2xl font-bold text-white">{metrics.wordCount ?? 0}</div>
-          <div className="text-[11px] text-slate-500 mt-0.5">
+          <div className="text-2xl font-mono font-bold text-white">
+            {metrics.wordCount ?? 0}
+          </div>
+          <div className="text-[11px] text-raygrey-300 mt-0.5">
             in {metrics.durationSec ?? recordingResult?.durationSeconds ?? 0}s
           </div>
         </div>
@@ -255,12 +260,12 @@ export default function FeedbackScreen({
 
       {/* Filler Breakdown Chips */}
       {metrics.fillerBreakdown && metrics.fillerBreakdown.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 px-4 py-3 rounded-xl bg-dark-800/30 border border-dark-border text-xs">
-          <span className="text-slate-400 font-medium">Detected fillers:</span>
+        <div className="flex flex-wrap items-center gap-2 px-4 py-3 rounded-xl bg-dark-900/60 border border-dark-border text-xs">
+          <span className="text-raygrey-200 font-medium">Detected fillers:</span>
           {metrics.fillerBreakdown.map((item) => (
             <span
               key={item.word}
-              className="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 font-medium"
+              className="px-2.5 py-1 rounded-md font-mono bg-primary-500/10 border border-primary-500/30 text-primary-200 font-medium"
             >
               "{item.word}" × {item.count}
             </span>
@@ -270,21 +275,21 @@ export default function FeedbackScreen({
 
       {/* Top Fixes & Clarity */}
       <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="bg-dark-800/40 border border-dark-border rounded-xl p-5 space-y-2">
-          <h3 className="font-semibold text-white flex items-center gap-2">
-            <Target size={18} className="text-secondary-400" />
+        <div className="ray-card rounded-xl p-5 space-y-2">
+          <h3 className="font-semibold text-white flex items-center gap-2 text-sm sm:text-base">
+            <Target size={16} className="text-secondary-500" />
             <span>Message Clarity</span>
           </h3>
-          <p className="text-slate-300 text-sm leading-relaxed">{feedback.clarity_comment}</p>
+          <p className="text-raygrey-100 text-sm leading-relaxed">{feedback.clarity_comment}</p>
         </div>
 
-        <div className="bg-dark-800/40 border border-dark-border rounded-xl p-5 space-y-2">
-          <h3 className="font-semibold text-white flex items-center gap-2">
-            <Sparkles size={18} className="text-primary-400" />
+        <div className="ray-card rounded-xl p-5 space-y-2">
+          <h3 className="font-semibold text-white flex items-center gap-2 text-sm sm:text-base">
+            <Sparkles size={16} className="text-primary-400" />
             <span>Top Fixes for Next Try</span>
           </h3>
           {Array.isArray(feedback.top_fixes) && feedback.top_fixes.length > 0 ? (
-            <ul className="space-y-1.5 text-sm text-slate-300 list-disc list-inside">
+            <ul className="space-y-1.5 text-sm text-raygrey-100 list-disc list-inside">
               {feedback.top_fixes.map((fix, idx) => (
                 <li key={idx} className="leading-relaxed">
                   {fix}
@@ -292,37 +297,37 @@ export default function FeedbackScreen({
               ))}
             </ul>
           ) : (
-            <p className="text-slate-400 text-sm">{feedback.structure_comment}</p>
+            <p className="text-raygrey-200 text-sm">{feedback.structure_comment}</p>
           )}
         </div>
       </section>
 
       {/* Improved Rewrite */}
       {feedback.improved_rewrite && (
-        <section className="bg-gradient-to-br from-primary-500/10 to-secondary-500/10 border border-primary-500/30 rounded-xl p-5 space-y-2">
-          <h3 className="font-semibold text-white text-base">
+        <section className="bg-gradient-to-br from-primary-500/10 to-dark-800 border border-primary-500/30 rounded-xl p-5 space-y-2">
+          <h3 className="font-semibold text-white text-sm sm:text-base">
             Stronger Way to Say Your Idea
           </h3>
-          <p className="text-slate-200 text-sm sm:text-base leading-relaxed italic">
+          <p className="text-raygrey-50 text-sm sm:text-base leading-relaxed italic">
             "{feedback.improved_rewrite}"
           </p>
         </section>
       )}
 
       {/* Verbatim Transcript Toggle */}
-      <section className="bg-dark-800/40 border border-dark-border rounded-xl overflow-hidden">
+      <section className="ray-card rounded-xl overflow-hidden">
         <button
           type="button"
           onClick={() => setShowTranscript((prev) => !prev)}
-          className="w-full flex items-center justify-between px-5 py-3 text-sm font-medium text-slate-300 hover:text-white transition-colors"
+          className="w-full flex items-center justify-between px-5 py-3 text-sm font-medium text-raygrey-100 hover:text-white transition-colors"
         >
           <span>Verbatim Transcript ({metrics.wordCount ?? 0} words)</span>
-          <span className="text-xs text-primary-400">
+          <span className="text-xs font-mono text-primary-400">
             {showTranscript ? 'Hide' : 'Show'}
           </span>
         </button>
         {showTranscript && (
-          <div className="px-5 pb-4 pt-2 border-t border-dark-border/60 text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">
+          <div className="px-5 pb-4 pt-2 border-t border-dark-border text-sm text-raygrey-100 leading-relaxed whitespace-pre-wrap">
             {transcript || 'No speech was detected in this recording.'}
           </div>
         )}
@@ -331,24 +336,23 @@ export default function FeedbackScreen({
       {/* Grammar Issues */}
       {feedback.grammar_issues && feedback.grammar_issues.length > 0 && (
         <section>
-          <h3 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
-            <CheckCircle2 className="text-primary-400" size={20} />
+          <h3 className="text-base sm:text-lg font-semibold text-white mb-3 flex items-center gap-2">
+            <CheckCircle2 className="text-mint-400" size={18} />
             Grammar Highlights
           </h3>
           <div className="space-y-2.5">
             {feedback.grammar_issues.map((issue, idx) => (
-              <div
-                key={idx}
-                className="bg-dark-800/40 border border-dark-border rounded-xl p-4"
-              >
+              <div key={idx} className="ray-card rounded-xl p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-1.5">
-                  <span className="line-through text-red-400/80 font-medium">
+                  <span className="line-through text-primary-400 font-medium text-sm sm:text-base">
                     {issue.original}
                   </span>
-                  <span className="hidden sm:inline text-slate-500">→</span>
-                  <span className="text-secondary-400 font-medium">{issue.corrected}</span>
+                  <span className="hidden sm:inline text-raygrey-300">→</span>
+                  <span className="text-mint-400 font-medium text-sm sm:text-base">
+                    {issue.corrected}
+                  </span>
                 </div>
-                <p className="text-slate-400 text-sm">{issue.note}</p>
+                <p className="text-raygrey-200 text-sm">{issue.note}</p>
               </div>
             ))}
           </div>
@@ -358,22 +362,23 @@ export default function FeedbackScreen({
       {/* Vocabulary Suggestions */}
       {feedback.vocabulary_suggestions && feedback.vocabulary_suggestions.length > 0 && (
         <section>
-          <h3 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
-            <MessageCircle className="text-secondary-400" size={20} />
+          <h3 className="text-base sm:text-lg font-semibold text-white mb-3 flex items-center gap-2">
+            <MessageCircle className="text-secondary-500" size={18} />
             Vocabulary Upgrades
           </h3>
           <div className="space-y-2.5">
             {feedback.vocabulary_suggestions.map((vocab, idx) => (
-              <div
-                key={idx}
-                className="bg-dark-800/40 border border-dark-border rounded-xl p-4"
-              >
+              <div key={idx} className="ray-card rounded-xl p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-1.5">
-                  <span className="text-slate-300 font-medium">"{vocab.used}"</span>
-                  <span className="hidden sm:inline text-slate-500">→</span>
-                  <span className="text-primary-400 font-medium">{vocab.suggested}</span>
+                  <span className="text-raygrey-100 font-medium text-sm sm:text-base">
+                    "{vocab.used}"
+                  </span>
+                  <span className="hidden sm:inline text-raygrey-300">→</span>
+                  <span className="text-secondary-400 font-medium text-sm sm:text-base">
+                    {vocab.suggested}
+                  </span>
                 </div>
-                <p className="text-slate-400 text-sm">{vocab.reason}</p>
+                <p className="text-raygrey-200 text-sm">{vocab.reason}</p>
               </div>
             ))}
           </div>
@@ -382,35 +387,37 @@ export default function FeedbackScreen({
 
       {/* Fluency & Structure Details */}
       <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="bg-dark-800/40 border border-dark-border rounded-xl p-5">
-          <h4 className="font-semibold text-white mb-2 text-base">Fluency Feedback</h4>
-          <p className="text-slate-300 text-sm leading-relaxed">{feedback.fluency_comment}</p>
+        <div className="ray-card rounded-xl p-5">
+          <h4 className="font-semibold text-white mb-2 text-sm sm:text-base">
+            Fluency Feedback
+          </h4>
+          <p className="text-raygrey-100 text-sm leading-relaxed">{feedback.fluency_comment}</p>
         </div>
 
-        <div className="bg-dark-800/40 border border-dark-border rounded-xl p-5">
-          <h4 className="font-semibold text-white mb-2 text-base">Structure</h4>
-          <p className="text-slate-300 text-sm leading-relaxed">{feedback.structure_comment}</p>
+        <div className="ray-card rounded-xl p-5">
+          <h4 className="font-semibold text-white mb-2 text-sm sm:text-base">Structure</h4>
+          <p className="text-raygrey-100 text-sm leading-relaxed">{feedback.structure_comment}</p>
         </div>
       </section>
 
-      {/* Bottom Actions: Retry Same Topic or New Topic */}
+      {/* Bottom Actions */}
       <div className="pt-2 pb-4 flex flex-wrap justify-center gap-3">
         <button
           type="button"
           onClick={onRetrySameTopic}
-          className="inline-flex items-center gap-2 bg-primary-500 hover:bg-primary-400 text-white font-semibold px-6 py-3.5 rounded-xl transition-all shadow-lg hover:shadow-[0_0_20px_rgba(139,92,246,0.35)]"
+          className="ray-btn-light inline-flex items-center gap-2 font-semibold px-6 py-3 rounded-xl text-sm"
         >
-          <RotateCcw size={18} />
+          <RotateCcw size={16} />
           <span>Retry This Topic</span>
         </button>
 
         <button
           type="button"
           onClick={onNewTopic}
-          className="group inline-flex items-center gap-2 bg-dark-700 border border-dark-border text-white font-medium px-6 py-3.5 rounded-xl hover:border-primary-500/50 transition-all shadow-lg"
+          className="group inline-flex items-center gap-2 ray-card text-white font-medium px-6 py-3 rounded-xl hover:border-primary-500/45 transition-all text-sm"
         >
           <RefreshCw
-            size={18}
+            size={16}
             className="text-primary-400 group-hover:rotate-180 transition-transform duration-500"
           />
           <span>Try Another Topic</span>

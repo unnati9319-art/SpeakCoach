@@ -86,20 +86,20 @@ export default function TopicSelectionScreen({
     <div className="flex flex-col h-full animate-fade-in-up space-y-5">
       {/* Header + Timers */}
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <h2 className="text-3xl font-semibold text-white tracking-wide">Hi {userName},</h2>
-            <p className="text-slate-400 mt-1 text-base">
-              Generate an AI prompt or pick a topic to practice.
-            </p>
-          </div>
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-semibold text-white tracking-[-0.02em]">
+            Ready, {userName}?
+          </h2>
+          <p className="text-raygrey-200 mt-1 text-sm sm:text-base">
+            Generate a fresh AI prompt or pick a topic from the library.
+          </p>
         </div>
 
         {/* Prep & Speak Timers */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="flex items-center justify-between gap-2 bg-dark-800/60 px-4 py-2.5 rounded-xl border border-dark-border">
-            <div className="flex items-center gap-2 text-slate-300 text-sm font-medium">
-              <Clock size={16} className="text-primary-400 shrink-0" />
+          <div className="ray-card flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl">
+            <div className="flex items-center gap-2 text-raygrey-100 text-sm font-medium">
+              <Clock size={15} className="text-primary-500 shrink-0" />
               <span>Prep</span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -108,10 +108,10 @@ export default function TopicSelectionScreen({
                   key={preset}
                   type="button"
                   onClick={() => setPrepTime(preset)}
-                  className={`px-2 py-1 rounded-lg text-xs font-medium transition-colors ${
+                  className={`px-2 py-1 rounded-lg text-xs font-mono font-medium transition-colors ${
                     prepTime === preset
-                      ? 'bg-primary-500 text-white'
-                      : 'bg-dark-900/70 text-slate-400 hover:text-white'
+                      ? 'bg-primary-500 text-dark-900 font-semibold'
+                      : 'bg-dark-900/70 text-raygrey-200 hover:text-white'
                   }`}
                 >
                   {preset}s
@@ -124,14 +124,14 @@ export default function TopicSelectionScreen({
                 max="300"
                 value={prepTime}
                 onChange={handleTimeChange(setPrepTime, 300)}
-                className="w-14 px-2 py-1 bg-dark-900 rounded-lg border border-dark-border text-white focus:ring-2 focus:ring-primary-500 outline-none text-center text-xs font-semibold"
+                className="w-14 px-2 py-1 bg-dark-900 rounded-lg border border-dark-border text-white focus:ring-1 focus:ring-primary-500 outline-none text-center text-xs font-mono font-semibold"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-2 bg-dark-800/60 px-4 py-2.5 rounded-xl border border-dark-border">
-            <div className="flex items-center gap-2 text-slate-300 text-sm font-medium">
-              <Mic size={16} className="text-secondary-400 shrink-0" />
+          <div className="ray-card flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl">
+            <div className="flex items-center gap-2 text-raygrey-100 text-sm font-medium">
+              <Mic size={15} className="text-secondary-500 shrink-0" />
               <span>Speak</span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -140,10 +140,10 @@ export default function TopicSelectionScreen({
                   key={preset.label}
                   type="button"
                   onClick={() => setSpeakTime(preset.value)}
-                  className={`px-2 py-1 rounded-lg text-xs font-medium transition-colors ${
+                  className={`px-2 py-1 rounded-lg text-xs font-mono font-medium transition-colors ${
                     speakTime === preset.value
                       ? 'bg-secondary-500 text-dark-900 font-semibold'
-                      : 'bg-dark-900/70 text-slate-400 hover:text-white'
+                      : 'bg-dark-900/70 text-raygrey-200 hover:text-white'
                   }`}
                 >
                   {preset.label}
@@ -156,7 +156,7 @@ export default function TopicSelectionScreen({
                 max="600"
                 value={speakTime}
                 onChange={handleTimeChange(setSpeakTime, 600)}
-                className="w-14 px-2 py-1 bg-dark-900 rounded-lg border border-dark-border text-white focus:ring-2 focus:ring-secondary-500 outline-none text-center text-xs font-semibold"
+                className="w-14 px-2 py-1 bg-dark-900 rounded-lg border border-dark-border text-white focus:ring-1 focus:ring-secondary-500 outline-none text-center text-xs font-mono font-semibold"
               />
             </div>
           </div>
@@ -164,7 +164,7 @@ export default function TopicSelectionScreen({
       </div>
 
       {/* Category & Difficulty Controls + Random AI Generator */}
-      <div className="bg-dark-800/50 border border-dark-border rounded-2xl p-4 space-y-3">
+      <div className="ray-card rounded-2xl p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-1.5">
             {TOPIC_CATEGORIES.map((category) => (
@@ -172,10 +172,10 @@ export default function TopicSelectionScreen({
                 key={category}
                 type="button"
                 onClick={() => setSelectedCategory(category)}
-                className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${
+                className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
                   selectedCategory === category
-                    ? 'bg-primary-500/20 text-primary-400 border border-primary-500/50'
-                    : 'bg-dark-900/50 text-slate-400 border border-dark-border hover:text-white'
+                    ? 'bg-primary-500/15 text-primary-400 border border-primary-500/40'
+                    : 'bg-dark-900/60 text-raygrey-200 border border-dark-border hover:text-white hover:border-white/15'
                 }`}
               >
                 {category}
@@ -183,16 +183,16 @@ export default function TopicSelectionScreen({
             ))}
           </div>
 
-          <div className="flex items-center gap-1 bg-dark-900/60 p-1 rounded-lg border border-dark-border">
+          <div className="flex items-center gap-1 bg-dark-900/70 p-1 rounded-lg border border-dark-border">
             {DIFFICULTIES.map((level) => (
               <button
                 key={level}
                 type="button"
                 onClick={() => setDifficulty(level)}
-                className={`px-2 py-0.5 rounded-md text-xs font-medium transition-colors ${
+                className={`px-2.5 py-0.5 rounded-md text-xs font-medium transition-colors ${
                   difficulty === level
-                    ? 'bg-dark-700 text-white'
-                    : 'text-slate-500 hover:text-slate-300'
+                    ? 'bg-dark-600 text-white'
+                    : 'text-raygrey-300 hover:text-raygrey-100'
                 }`}
               >
                 {level}
@@ -202,13 +202,13 @@ export default function TopicSelectionScreen({
         </div>
 
         {generatedTopic ? (
-          <div className="bg-dark-900/70 border border-primary-500/40 rounded-xl p-4 space-y-3">
+          <div className="bg-dark-900/80 border border-primary-500/35 rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-primary-500/15 text-primary-400 border border-primary-500/30">
+                <span className="text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-primary-500/15 text-primary-400 border border-primary-500/30">
                   {generatedTopic.category}
                 </span>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs font-mono text-raygrey-300">
                   {generatedTopic.source === 'ai' ? 'AI Generated' : 'Random Pick'}
                 </span>
               </div>
@@ -216,7 +216,7 @@ export default function TopicSelectionScreen({
                 type="button"
                 onClick={handleGenerateTopic}
                 disabled={isGenerating}
-                className="flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-white transition-colors disabled:opacity-50"
+                className="flex items-center gap-1.5 text-xs font-medium text-raygrey-200 hover:text-white transition-colors disabled:opacity-50"
               >
                 <RefreshCw size={13} className={isGenerating ? 'animate-spin' : ''} />
                 <span>{isGenerating ? 'Generating...' : 'Another'}</span>
@@ -228,7 +228,7 @@ export default function TopicSelectionScreen({
             </p>
 
             {generatedTopic.tip && (
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-raygrey-200 leading-relaxed">
                 Tip: {generatedTopic.tip}
               </p>
             )}
@@ -242,10 +242,10 @@ export default function TopicSelectionScreen({
                   source: generatedTopic.source,
                 })
               }
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-primary-500 hover:bg-primary-400 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-all hover:shadow-[0_0_20px_rgba(139,92,246,0.35)]"
+              className="ray-btn-light w-full sm:w-auto inline-flex items-center justify-center gap-2 text-sm font-semibold px-5 py-2.5 rounded-xl"
             >
               <span>Practice This Topic</span>
-              <ArrowRight size={16} />
+              <ArrowRight size={15} />
             </button>
           </div>
         ) : (
@@ -253,9 +253,9 @@ export default function TopicSelectionScreen({
             type="button"
             onClick={handleGenerateTopic}
             disabled={isGenerating}
-            className="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl bg-gradient-to-r from-primary-500/20 to-secondary-500/20 hover:from-primary-500/30 hover:to-secondary-500/30 border border-primary-500/40 text-white font-medium transition-all disabled:opacity-60"
+            className="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl bg-gradient-to-r from-primary-500/15 via-primary-500/10 to-secondary-500/10 hover:from-primary-500/25 hover:to-secondary-500/20 border border-primary-500/35 text-white text-sm font-medium transition-all disabled:opacity-60"
           >
-            <Sparkles size={18} className={`text-primary-400 ${isGenerating ? 'animate-pulse' : ''}`} />
+            <Sparkles size={16} className={`text-primary-400 ${isGenerating ? 'animate-pulse' : ''}`} />
             <span>
               {isGenerating
                 ? 'Generating a fresh topic...'
@@ -268,7 +268,7 @@ export default function TopicSelectionScreen({
       {/* Curated Topics List */}
       <div className="flex flex-col flex-grow min-h-0">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-semibold uppercase tracking-widest text-slate-500">
+          <span className="text-[11px] font-mono uppercase tracking-widest text-raygrey-300">
             Or pick from library ({filteredTopics.length})
           </span>
         </div>
@@ -285,13 +285,13 @@ export default function TopicSelectionScreen({
                   source: 'curated',
                 })
               }
-              className="group relative text-left p-4 rounded-xl bg-dark-800/40 backdrop-blur-md border border-dark-border hover:border-primary-500/50 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgb(139,92,246,0.12)] flex flex-col justify-between gap-2 overflow-hidden"
+              className="group relative text-left p-4 rounded-xl ray-card hover:border-primary-500/45 transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between gap-2 overflow-hidden"
             >
-              <div className="absolute inset-0 bg-gradient-to-br from-primary-500/5 to-secondary-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              <span className="relative z-10 text-slate-200 font-medium group-hover:text-white leading-snug text-sm transition-colors">
+              <div className="absolute inset-0 bg-gradient-to-br from-primary-500/[0.06] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+              <span className="relative z-10 text-raygrey-100 font-medium group-hover:text-white leading-snug text-sm transition-colors">
                 {item.topic}
               </span>
-              <span className="relative z-10 text-[11px] uppercase tracking-wider text-slate-500 group-hover:text-primary-400 transition-colors">
+              <span className="relative z-10 text-[11px] font-mono uppercase tracking-wider text-raygrey-300 group-hover:text-primary-400 transition-colors">
                 {item.category}
               </span>
             </button>

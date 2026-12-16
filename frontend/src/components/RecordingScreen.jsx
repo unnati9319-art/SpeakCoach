@@ -51,7 +51,6 @@ export default function RecordingScreen({
   const elapsedRef = useRef(0);
   const onCompleteRef = useRef(onComplete);
 
-  // Voice Activity & Pause Detection state
   const vadStateRef = useRef({
     startMs: 0,
     hasSpoken: false,
@@ -85,7 +84,6 @@ export default function RecordingScreen({
     const vad = vadStateRef.current;
     const pauses = [...vad.pauses];
 
-    // If the user ended mid-pause after already speaking, only count significant silences
     if (vad.hasSpoken && vad.isSilent && vad.silenceStartMs > 0) {
       const trailingMs = Date.now() - vad.silenceStartMs;
       if (trailingMs >= MIN_PAUSE_MS && trailingMs < durationSec * 1000) {
@@ -131,7 +129,6 @@ export default function RecordingScreen({
     }
   }, [releaseMediaResources]);
 
-  // Elapsed stopwatch + speaking limit auto-stop
   useEffect(() => {
     if (!isRecording) return undefined;
 
@@ -186,7 +183,6 @@ export default function RecordingScreen({
 
         mediaStreamRef.current = stream;
 
-        // Set up Web Audio Analyser for real-time mic meter + pause detection
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         const audioCtx = new AudioCtx();
         audioContextRef.current = audioCtx;
@@ -224,7 +220,6 @@ export default function RecordingScreen({
           }
           const rms = Math.sqrt(sumSquares / timeData.length);
 
-          // Map frequency bins into reactive UI bars
           const bars = [];
           const step = Math.max(1, Math.floor((freqData.length * 0.45) / BAR_COUNT));
           for (let b = 0; b < BAR_COUNT; b++) {
@@ -234,11 +229,9 @@ export default function RecordingScreen({
           }
           setAudioLevels(bars);
 
-          // Adaptive VAD pause tracking
           const now = Date.now();
           const vad = vadStateRef.current;
 
-          // Slowly adapt baseline floor upward/downward only during low energy
           if (rms < vad.noiseFloor * 1.4) {
             vad.noiseFloor = vad.noiseFloor * 0.92 + rms * 0.08;
           }
@@ -350,7 +343,7 @@ export default function RecordingScreen({
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center flex-grow text-center animate-fade-in-up">
-        <div className="bg-red-900/20 border border-red-500/30 text-red-400 p-6 rounded-xl mb-6 max-w-md backdrop-blur-md">
+        <div className="bg-primary-500/10 border border-primary-500/35 text-primary-200 p-6 rounded-xl mb-6 max-w-md">
           <p className="text-base leading-relaxed">{error}</p>
         </div>
         <div className="flex gap-3">
@@ -358,7 +351,7 @@ export default function RecordingScreen({
             <button
               type="button"
               onClick={onBack}
-              className="bg-dark-800 border border-dark-border text-slate-300 px-6 py-3 rounded-xl hover:text-white transition"
+              className="ray-card text-raygrey-100 px-6 py-2.5 rounded-xl hover:text-white transition"
             >
               Back to Topics
             </button>
@@ -366,7 +359,7 @@ export default function RecordingScreen({
           <button
             type="button"
             onClick={handleRetryMic}
-            className="bg-primary-500 text-white px-6 py-3 rounded-xl hover:bg-primary-400 transition shadow-lg font-medium"
+            className="ray-btn-light px-6 py-2.5 rounded-xl font-semibold"
           >
             Try Again
           </button>
@@ -387,33 +380,35 @@ export default function RecordingScreen({
       {/* Header + Recording Timer */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-widest text-primary-400">
+          <span className="text-[11px] font-mono uppercase tracking-widest text-primary-400">
             Topic
           </span>
-          <h2 className="text-lg sm:text-xl font-medium text-white mt-0.5 leading-snug">
+          <h2 className="text-lg sm:text-xl font-semibold tracking-[-0.01em] text-white mt-0.5 leading-snug">
             {topic}
           </h2>
         </div>
 
         <div className="flex items-center gap-2.5 self-start sm:self-auto shrink-0">
           <div
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-sm font-semibold tabular-nums ${
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border text-sm font-mono font-semibold tabular-nums ${
               isNearEnd
-                ? 'bg-amber-500/15 border-amber-400/50 text-amber-300'
-                : 'bg-dark-800/80 border-dark-border text-slate-200'
+                ? 'bg-primary-500/20 border-primary-500/50 text-primary-200'
+                : 'bg-dark-900/80 border-dark-border text-white'
             }`}
           >
-            <Clock size={14} className={isNearEnd ? 'text-amber-400' : 'text-secondary-400'} />
+            <Clock size={14} className={isNearEnd ? 'text-primary-400' : 'text-secondary-500'} />
             <span>
               {hasTimeLimit ? formatClock(remainingSeconds) : formatClock(elapsedSeconds)}
             </span>
-            {!hasTimeLimit && <span className="text-xs text-slate-500 font-normal">elapsed</span>}
+            {!hasTimeLimit && <span className="text-xs text-raygrey-300 font-normal">elapsed</span>}
           </div>
 
           {isRecording && (
-            <div className="flex items-center space-x-2 bg-primary-500/10 border border-primary-500/30 text-primary-400 px-3.5 py-1.5 rounded-full shadow-[0_0_15px_rgba(139,92,246,0.25)] animate-pulse">
-              <div className="w-2 h-2 bg-primary-500 rounded-full shadow-[0_0_8px_rgba(139,92,246,0.8)]" />
-              <span className="text-xs font-semibold uppercase tracking-wide">Recording</span>
+            <div className="flex items-center space-x-2 bg-primary-500/10 border border-primary-500/35 text-primary-400 px-3 py-1.5 rounded-lg shadow-[0_0_16px_rgba(255,99,99,0.2)] animate-pulse">
+              <div className="w-2 h-2 bg-primary-500 rounded-full shadow-[0_0_8px_rgba(255,99,99,0.9)]" />
+              <span className="text-[11px] font-mono font-semibold uppercase tracking-wide">
+                Rec
+              </span>
             </div>
           )}
         </div>
@@ -421,20 +416,20 @@ export default function RecordingScreen({
 
       {/* Optional Prep Notes Reference */}
       {prepNotes.trim() && (
-        <div className="bg-dark-800/50 border border-dark-border rounded-xl overflow-hidden">
+        <div className="ray-card rounded-xl overflow-hidden">
           <button
             type="button"
             onClick={() => setShowNotes((prev) => !prev)}
-            className="w-full flex items-center justify-between px-4 py-2 text-xs font-medium text-slate-300 hover:text-white transition-colors"
+            className="w-full flex items-center justify-between px-4 py-2 text-xs font-medium text-raygrey-100 hover:text-white transition-colors"
           >
             <span className="flex items-center gap-1.5">
-              <StickyNote size={13} className="text-secondary-400" />
+              <StickyNote size={13} className="text-secondary-500" />
               Your Prep Notes
             </span>
             {showNotes ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </button>
           {showNotes && (
-            <p className="px-4 pb-3 text-xs sm:text-sm text-slate-400 whitespace-pre-wrap border-t border-dark-border/60 pt-2">
+            <p className="px-4 pb-3 text-xs sm:text-sm text-raygrey-200 whitespace-pre-wrap border-t border-dark-border pt-2">
               {prepNotes}
             </p>
           )}
@@ -442,14 +437,14 @@ export default function RecordingScreen({
       )}
 
       {/* Live Audio Visualizer & Mic Status */}
-      <div className="flex-grow bg-dark-900/50 rounded-2xl border border-dark-border min-h-[240px] flex flex-col overflow-hidden shadow-inner">
+      <div className="flex-grow bg-dark-900/75 rounded-2xl border border-dark-border min-h-[240px] flex flex-col overflow-hidden shadow-inner">
         {hasTimeLimit && (
           <div className="w-full h-1 bg-dark-800">
             <div
               className={`h-full transition-all duration-1000 ease-linear ${
                 isNearEnd
-                  ? 'bg-amber-400'
-                  : 'bg-gradient-to-r from-primary-500 to-secondary-400'
+                  ? 'bg-primary-500'
+                  : 'bg-gradient-to-r from-primary-500 to-primary-200'
               }`}
               style={{ width: `${progressPercent}%` }}
             />
@@ -458,17 +453,19 @@ export default function RecordingScreen({
 
         <div className="flex-grow flex flex-col items-center justify-center p-6 text-center space-y-6">
           {isPreparingMic ? (
-            <p className="text-slate-400 animate-pulse">Connecting to microphone...</p>
+            <p className="text-raygrey-200 font-mono text-sm animate-pulse">
+              Connecting to microphone...
+            </p>
           ) : (
             <>
               <div className="relative flex items-center justify-center">
                 <div
                   className={`absolute inset-0 rounded-full blur-xl transition-opacity duration-300 ${
-                    voiceDetected ? 'bg-secondary-400/30 opacity-100' : 'bg-primary-500/20 opacity-60'
+                    voiceDetected ? 'bg-primary-500/35 opacity-100' : 'bg-primary-500/15 opacity-60'
                   }`}
                 />
-                <div className="relative p-4 rounded-full bg-dark-800 border border-dark-border text-primary-400">
-                  <Mic size={28} />
+                <div className="relative p-4 rounded-2xl bg-dark-700 border border-white/10 text-primary-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
+                  <Mic size={26} />
                 </div>
               </div>
 
@@ -477,24 +474,24 @@ export default function RecordingScreen({
                 {audioLevels.map((lvl, idx) => (
                   <div
                     key={idx}
-                    className="w-2 rounded-full bg-gradient-to-t from-primary-500 to-secondary-400 transition-all duration-75"
+                    className="w-2 rounded-full bg-gradient-to-t from-primary-600 via-primary-500 to-primary-200 transition-all duration-75"
                     style={{
                       height: `${Math.round(lvl * 100)}%`,
-                      opacity: 0.4 + lvl * 0.6,
+                      opacity: 0.42 + lvl * 0.58,
                     }}
                   />
                 ))}
               </div>
 
               <div className="space-y-1.5">
-                <p className="text-slate-200 font-medium text-base">
+                <p className="text-white font-medium text-base">
                   {voiceDetected
                     ? 'Listening clearly — keep going!'
                     : 'Start speaking whenever you are ready...'}
                 </p>
-                <p className="text-xs text-slate-500">
-                  Your audio will be transcribed verbatim with pauses &amp; filler words measured after you stop.
-                  {livePauseCount > 0 ? ` • Pauses detected so far: ${livePauseCount}` : ''}
+                <p className="text-xs font-mono text-raygrey-300">
+                  Verbatim transcription with pauses &amp; fillers measured after you stop.
+                  {livePauseCount > 0 ? ` · Pauses: ${livePauseCount}` : ''}
                 </p>
               </div>
             </>
@@ -508,11 +505,13 @@ export default function RecordingScreen({
           type="button"
           onClick={stopAndFinish}
           disabled={isPreparingMic}
-          className="group relative flex items-center space-x-2 bg-dark-700 border border-dark-border text-white font-medium px-8 py-3.5 rounded-xl hover:border-red-500/50 transition-all duration-300 shadow-lg hover:shadow-red-500/20 active:scale-95 overflow-hidden disabled:opacity-50"
+          className="group relative flex items-center space-x-2 ray-card text-white font-medium px-8 py-3 rounded-xl hover:border-primary-500/60 transition-all duration-200 active:scale-95 overflow-hidden disabled:opacity-50"
         >
-          <div className="absolute inset-0 bg-red-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-          <Square size={16} fill="currentColor" className="text-red-400 relative z-10" />
-          <span className="relative z-10 text-base tracking-wide">Stop &amp; Analyze</span>
+          <div className="absolute inset-0 bg-primary-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+          <Square size={14} fill="currentColor" className="text-primary-500 relative z-10" />
+          <span className="relative z-10 text-sm sm:text-base tracking-wide">
+            Stop &amp; Analyze
+          </span>
         </button>
       </div>
     </div>

@@ -61,21 +61,21 @@ export default function PreparationScreen({
       {/* Topic Header */}
       <div className="text-center w-full space-y-2">
         <div className="flex items-center justify-center gap-2">
-          <h2 className="text-xs font-semibold text-primary-400 uppercase tracking-[0.2em]">
+          <h2 className="text-xs font-mono font-semibold text-primary-400 uppercase tracking-[0.2em]">
             Preparation
           </h2>
           {topicMeta?.category && (
-            <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-dark-800 border border-dark-border text-slate-300">
+            <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-md bg-dark-900 border border-dark-border text-raygrey-200">
               {topicMeta.category}
             </span>
           )}
         </div>
-        <h3 className="text-2xl md:text-3xl font-bold text-white px-2 leading-tight">
+        <h3 className="text-2xl md:text-3xl font-semibold tracking-[-0.02em] text-white px-2 leading-tight">
           {topic}
         </h3>
         {topicMeta?.tip && (
-          <p className="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto flex items-center justify-center gap-1.5 pt-1">
-            <Lightbulb size={14} className="text-secondary-400 shrink-0" />
+          <p className="text-xs sm:text-sm text-raygrey-200 max-w-xl mx-auto flex items-center justify-center gap-1.5 pt-1">
+            <Lightbulb size={14} className="text-secondary-500 shrink-0" />
             <span>{topicMeta.tip}</span>
           </p>
         )}
@@ -96,42 +96,46 @@ export default function PreparationScreen({
             cx="72"
             cy="72"
             r={radius}
-            stroke="url(#prep-gradient)"
+            stroke="url(#prep-ray-gradient)"
             strokeWidth="7"
             fill="transparent"
             strokeDasharray={circumference}
             strokeDashoffset={strokeDashoffset}
             className="transition-all duration-1000 ease-linear"
             strokeLinecap="round"
-            style={{ filter: 'drop-shadow(0 0 8px rgba(139,92,246,0.5))' }}
+            style={{ filter: 'drop-shadow(0 0 10px rgba(255, 99, 99, 0.45))' }}
           />
           <defs>
-            <linearGradient id="prep-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#8b5cf6" />
-              <stop offset="100%" stopColor="#06b6d4" />
+            <linearGradient id="prep-ray-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#ff6363" />
+              <stop offset="100%" stopColor="#ffcdcd" />
             </linearGradient>
           </defs>
         </svg>
         <div className="absolute flex flex-col items-center justify-center">
-          <span className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-slate-400">
+          <span className="text-4xl font-mono font-bold text-white tabular-nums">
             {timeLeft}
           </span>
-          <span className="text-[10px] uppercase tracking-widest text-slate-500">sec</span>
+          <span className="text-[10px] font-mono uppercase tracking-widest text-raygrey-300">
+            sec
+          </span>
         </div>
       </div>
 
       {/* Quick Scratchpad */}
       <div className="w-full max-w-xl space-y-2">
-        <div className="flex items-center justify-between text-xs text-slate-400 px-1">
-          <span className="font-medium text-slate-300">Quick Bullet Notes (optional)</span>
-          <span className="text-slate-500">PREP: Point • Reason • Example • Point</span>
+        <div className="flex items-center justify-between text-xs text-raygrey-200 px-1">
+          <span className="font-medium text-raygrey-100">Quick Bullet Notes (optional)</span>
+          <span className="font-mono text-[11px] text-raygrey-300">
+            PREP: Point · Reason · Example · Point
+          </span>
         </div>
         <textarea
           value={prepNotes}
           onChange={(e) => setPrepNotes(e.target.value)}
           rows={3}
           placeholder="- Main point&#10;- Supporting example&#10;- Closing thought"
-          className="w-full px-4 py-3 bg-dark-900/60 rounded-xl border border-dark-border text-slate-200 placeholder-slate-600 focus:ring-2 focus:ring-primary-500/70 focus:border-primary-500/70 outline-none text-sm leading-relaxed resize-none custom-scrollbar"
+          className="w-full px-4 py-3 bg-dark-900/75 rounded-xl border border-dark-border text-white placeholder-raygrey-300 focus:ring-1 focus:ring-primary-500/70 focus:border-primary-500/70 outline-none text-sm leading-relaxed resize-none custom-scrollbar"
         />
       </div>
 
@@ -141,7 +145,7 @@ export default function PreparationScreen({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-400 hover:text-white transition-colors px-4 py-2.5"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-raygrey-200 hover:text-white transition-colors px-4 py-2.5"
           >
             <ArrowLeft size={15} />
             <span>Change Topic</span>
@@ -151,9 +155,9 @@ export default function PreparationScreen({
         <button
           type="button"
           onClick={handleSkip}
-          className="inline-flex items-center gap-2 bg-primary-500 hover:bg-primary-400 text-white text-sm font-semibold px-6 py-3 rounded-xl transition-all hover:shadow-[0_0_20px_rgba(139,92,246,0.35)]"
+          className="ray-btn-light inline-flex items-center gap-2 text-sm font-semibold px-6 py-2.5 rounded-xl"
         >
-          <Play size={15} fill="currentColor" />
+          <Play size={14} fill="currentColor" />
           <span>Start Speaking Now</span>
         </button>
       </div>

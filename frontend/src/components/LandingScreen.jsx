@@ -1,5 +1,6 @@
 import React from 'react';
-import { Mic } from 'lucide-react';
+import { ArrowRight, Mic } from 'lucide-react';
+import BrandMark from './BrandMark';
 
 export default function LandingScreen({ userName, setUserName, onNext }) {
   const handleSubmit = (e) => {
@@ -8,43 +9,92 @@ export default function LandingScreen({ userName, setUserName, onNext }) {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center flex-grow space-y-10 animate-fade-in-up">
-      
-      <div className="relative group cursor-pointer animate-float">
-        <div className="absolute inset-0 bg-primary-500 rounded-full blur-xl opacity-50 group-hover:opacity-75 transition-opacity duration-500"></div>
-        <div className="relative bg-gradient-to-br from-dark-700 to-dark-800 p-6 rounded-full border border-dark-border text-primary-400 shadow-2xl">
-          <Mic size={56} strokeWidth={1.5} />
-        </div>
-      </div>
-      
-      <div className="text-center space-y-3">
-        <h1 className="text-5xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">
-          SpeakCoach
-        </h1>
-        <p className="text-slate-400 text-lg">Your AI-powered spoken English practice tool.</p>
-      </div>
-
-      <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-5">
-        <div className="relative">
-          <input
-            id="name"
-            type="text"
-            value={userName}
-            onChange={(e) => setUserName(e.target.value)}
-            className="w-full px-5 py-4 bg-dark-800/80 rounded-xl border border-dark-border text-white placeholder-slate-500 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all shadow-inner text-lg"
-            placeholder="What's your name?"
-            autoFocus
+    <section className="relative flex-grow flex flex-col items-center justify-center overflow-hidden px-4 py-12 sm:py-16">
+      {/* Raycast-style opening diagonal volumetric beams */}
+      <div className="pointer-events-none absolute inset-0 flex justify-center overflow-hidden">
+        <div className="relative w-full h-full">
+          <div className="absolute -top-24 inset-x-0 h-[540px] ray-hero-beams animate-ray-sweep" />
+          <div className="absolute -top-16 inset-x-0 h-[580px] ray-hero-streaks animate-ray-sweep-delayed" />
+          <div
+            className="absolute inset-0 animate-ray-breathe"
+            style={{
+              background:
+                'radial-gradient(42% 36% at 50% 18%, rgba(255, 99, 99, 0.22) 0%, transparent 100%)',
+            }}
+          />
+          {/* Smooth edge fade into obsidian #07080a */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(to bottom, rgba(7,8,10,0.06) 0%, rgba(7,8,10,0.22) 70%, #07080a 100%), linear-gradient(to right, #07080a 0%, transparent 18%, transparent 82%, #07080a 100%)',
+            }}
           />
         </div>
-        <button
-          type="submit"
-          disabled={!userName.trim()}
-          className="w-full relative group overflow-hidden bg-primary-500 text-white font-semibold py-4 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:shadow-[0_0_20px_rgba(139,92,246,0.4)] hover:-translate-y-0.5"
+      </div>
+
+      {/* Hero Center Content */}
+      <div className="relative z-10 w-full max-w-2xl mx-auto flex flex-col items-center text-center">
+        {/* Pop-up Emblem + Brand Headline */}
+        <div className="animate-hero-title-pop flex flex-col items-center">
+          <div className="mb-6 relative">
+            <div className="absolute inset-0 bg-primary-500/35 blur-2xl rounded-full scale-125" />
+            <div className="relative p-3.5 rounded-2xl bg-dark-700/90 border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_12px_32px_rgba(0,0,0,0.65)]">
+              <BrandMark className="w-10 h-10" />
+            </div>
+          </div>
+
+          <h1
+            className="text-5xl sm:text-7xl font-semibold tracking-[-0.03em] text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-raygrey-100 drop-shadow-[0_4px_24px_rgba(0,0,0,0.5)] leading-[1.02]"
+          >
+            SpeakCoach
+          </h1>
+        </div>
+
+        {/* Staggered Tagline */}
+        <div className="animate-hero-tagline mt-5 space-y-2.5 max-w-lg">
+          <p className="text-xl sm:text-2xl font-medium text-white tracking-[-0.01em]">
+            Fluency starts with a conversation.
+          </p>
+          <p className="text-sm sm:text-base text-raygrey-200 leading-relaxed">
+            Practice impromptu speaking under a real timer and get exact pause, filler-word, and clarity coaching.
+          </p>
+        </div>
+
+        {/* Staggered Raycast Command Input + Crisp Light CTA */}
+        <form
+          onSubmit={handleSubmit}
+          className="animate-hero-controls mt-9 w-full max-w-md space-y-4"
         >
-          <div className="absolute inset-0 bg-gradient-to-r from-primary-400 to-primary-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-          <span className="relative text-lg tracking-wide">Start Practice</span>
-        </button>
-      </form>
-    </div>
+          <div className="ray-card rounded-2xl p-1.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 focus-within:border-primary-500/50 transition-colors shadow-[0_18px_40px_rgba(0,0,0,0.55)]">
+            <div className="flex items-center flex-grow px-3">
+              <Mic size={16} className="text-primary-500 shrink-0 mr-2.5" />
+              <input
+                id="name"
+                type="text"
+                value={userName}
+                onChange={(e) => setUserName(e.target.value)}
+                className="w-full py-2.5 bg-transparent text-white placeholder-raygrey-300 outline-none text-sm sm:text-base"
+                placeholder="Enter your name to start..."
+                autoFocus
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={!userName.trim()}
+              className="ray-btn-light rounded-xl px-5 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-55 disabled:cursor-not-allowed"
+            >
+              <span>Start Practice</span>
+              <ArrowRight size={15} />
+            </button>
+          </div>
+
+          <p className="font-mono text-[11px] sm:text-xs text-raygrey-300 tracking-wide">
+            AI Topics &nbsp;·&nbsp; Real Audio Capture &nbsp;·&nbsp; Powered by Gemini
+          </p>
+        </form>
+      </div>
+    </section>
   );
 }

@@ -3,27 +3,93 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: dark;
+  }
+
   body {
-    @apply bg-dark-900 text-slate-200 antialiased min-h-screen flex flex-col font-sans overflow-x-hidden;
-    /* Animated mesh gradient background */
-    background: radial-gradient(circle at 15% 50%, rgba(139, 92, 246, 0.12), transparent 25%),
-                radial-gradient(circle at 85% 30%, rgba(6, 182, 212, 0.12), transparent 25%);
-    background-color: #0a0a0f;
-    background-size: cover;
+    @apply antialiased min-h-screen flex flex-col font-sans overflow-x-hidden;
+    color: #cdcece;
+    background-color: #07080a;
+    background-image:
+      radial-gradient(60% 45% at 50% 0%, rgba(255, 99, 99, 0.08) 0%, rgba(7, 8, 10, 0) 70%),
+      radial-gradient(45% 40% at 85% 15%, rgba(86, 194, 255, 0.04) 0%, rgba(7, 8, 10, 0) 70%);
     background-attachment: fixed;
   }
 }
 
-/* Glassmorphism utilities */
+/* Raycast translucent card & panel surfaces */
 .glass-panel {
-  @apply bg-dark-800/60 backdrop-blur-xl border border-dark-border shadow-2xl;
+  background: linear-gradient(137deg, rgba(17, 18, 20, 0.84) 4.87%, rgba(12, 13, 15, 0.94) 75.88%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 24px 60px rgba(0, 0, 0, 0.72);
+  @apply backdrop-blur-xl;
 }
 
-.glass-card {
-  @apply bg-dark-700/50 backdrop-blur-lg border border-dark-border hover:border-primary-500/50 transition-all duration-300;
+.ray-card {
+  background: linear-gradient(45deg, #0c0d0f 0%, #111214 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Signature Raycast crisp light CTA button */
+.ray-btn-light {
+  color: #111214;
+  background: #e6e6e6;
+  box-shadow:
+    0 0 0 2px rgba(0, 0, 0, 0.5),
+    0 0 16px rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0.4px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0.4px #ffffff;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease;
+}
+
+.ray-btn-light:hover:not(:disabled) {
+  background: #ffffff;
+  box-shadow:
+    0 0 0 2px rgba(0, 0, 0, 0.5),
+    0 0 22px rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0.4px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0.4px #ffffff;
+}
+
+.ray-btn-light:active:not(:disabled) {
+  background: #cdcece;
+  transform: translateY(1px) scale(0.99);
+}
+
+/* Volumetric diagonal light rays inspired by raycast.com hero */
+.ray-hero-beams {
+  background:
+    conic-gradient(
+      from 200deg at 50% -8%,
+      transparent 0deg,
+      rgba(255, 99, 99, 0.22) 18deg,
+      transparent 34deg,
+      rgba(255, 133, 133, 0.16) 52deg,
+      transparent 72deg,
+      rgba(255, 99, 99, 0.26) 92deg,
+      transparent 118deg
+    ),
+    radial-gradient(62% 54% at 50% 6%, rgba(255, 99, 99, 0.28) 0%, rgba(255, 99, 99, 0.08) 45%, transparent 75%);
+  filter: blur(28px);
+}
+
+.ray-hero-streaks {
+  background-image:
+    linear-gradient(125deg, transparent 22%, rgba(255, 99, 99, 0.14) 28%, rgba(255, 205, 205, 0.08) 31%, transparent 37%),
+    linear-gradient(125deg, transparent 48%, rgba(255, 99, 99, 0.18) 54%, rgba(255, 255, 255, 0.06) 56%, transparent 62%),
+    linear-gradient(125deg, transparent 67%, rgba(255, 99, 99, 0.12) 72%, transparent 77%);
+  mask-image: radial-gradient(75% 70% at 50% 15%, #000 15%, transparent 80%);
+  -webkit-mask-image: radial-gradient(75% 70% at 50% 15%, #000 15%, transparent 80%);
 }
 
 /* Custom Scrollbar */
+.custom-scrollbar {
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
 }
@@ -31,7 +97,7 @@
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  @apply bg-dark-600 rounded-full;
+  @apply bg-dark-500 rounded-full;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   @apply bg-primary-500/50;
