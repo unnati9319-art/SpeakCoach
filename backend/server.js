@@ -4,6 +4,8 @@ import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { TOPIC_CATEGORIES, pickFallbackTopic } from './topics.js';
+import { computeSpeechMetrics } from './metrics.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -11,61 +13,366 @@ dotenv.config({ path: path.join(__dirname, '../.env') });
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '25mb' }));
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const rawApiKey = process.env.GEMINI_API_KEY?.trim() || '';
+const hasConfiguredApiKey = rawApiKey.length > 0 && rawApiKey !== 'your_key_here';
+const ai = hasConfiguredApiKey ? new GoogleGenAI({ apiKey: rawApiKey }) : null;
 
-const SYSTEM_PROMPT = `You are an experienced, encouraging spoken English coach helping non-native 
-speakers improve their fluency. The user was given a topic, had 60 seconds to 
-prepare, then spoke spontaneously. What you receive is a raw transcript of 
-their spoken English — it may include filler words, run-on sentences, or 
-informal patterns typical of unscripted speech. Do not penalize them as 
-harshly as you would written text. Analyze the transcript and return feedback 
-that helps them improve, without being discouraging. If the transcript is 
-very short or empty, gently note that and encourage them to try again rather 
-than giving harsh criticism. Respond ONLY in this exact JSON format, no extra 
-text or markdown formatting:
+const DEFAULT_MODEL_CANDIDATES = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-3.8-flash',
+];
+const MODEL_CANDIDATES = Array.from(
+  new Set([
+    ...(process.env.GEMINI_MODEL?.trim() ? [process.env.GEMINI_MODEL.trim()] : []),
+    ...DEFAULT_MODEL_CANDIDATES,
+  ])
+);
+const TRANSCRIBE_MODELS = [
+  'gemini-3.5-transcribe',
+  'gemini-transcribe-1',
+  'gemini-3.5-flash-lite',
+];
+const GEMINI_TIMEOUT_MS = 18000;
+const VALID_DIFFICULTIES = new Set(['Easy', 'Medium', 'Challenging']);
+
+const TRANSCRIBE_PROMPT = `Transcribe the spoken audio verbatim in English.
+Important rules:
+- Preserve filler words and hesitations exactly as spoken (such as "um", "uh", "er", "erm", "like", "you know", repeated words, or false starts).
+- Do NOT polish grammar or rewrite sentences.
+- If there is no intelligible speech (silence or background noise only), return an empty response with no placeholder text.`;
+
+const FEEDBACK_SYSTEM_PROMPT = `You are an experienced, honest, encouraging spoken English coach helping speakers improve fluency, clarity, and delivery.
+The user was given a topic, had a brief preparation window, then spoke spontaneously.
+You will receive:
+1) A verbatim transcript of their speech (which may contain filler words, hesitations, and spoken fragments)
+2) Objective measured metrics (speaking pace in WPM, pause counts, longest pause, filler counts)
+3) Optional topic and timing context.
+
+Guidelines:
+- Do NOT grade conversational speech as harshly as written academic essays; flag grammar errors only when they noticeably hurt naturalness or clarity.
+- Use the provided measured pause/filler/WPM metrics directly—do not invent contradictory counts.
+- Evaluate "clarity_score" (1-10) and "clarity_comment" on how clearly and coherently they conveyed their main message and stayed on topic.
+- Provide 2-3 high-impact "top_fixes" (short, concrete actions for their next attempt).
+- Provide an "improved_rewrite" that keeps their exact ideas and voice, tightened into a clear, confident spoken response.
+- If the transcript is empty or very short (< 8 words), give low scores (1-2), note gently that little/no speech was captured, and encourage another attempt.
+
+Respond ONLY in this exact JSON format with no extra text or markdown:
 {
+  "fluency_score": 0,
+  "clarity_score": 0,
+  "clarity_comment": "",
   "grammar_issues": [{"original": "", "corrected": "", "note": ""}],
   "filler_word_count": 0,
   "fluency_comment": "",
   "vocabulary_suggestions": [{"used": "", "suggested": "", "reason": ""}],
   "structure_comment": "",
-  "fluency_score": 0,
+  "top_fixes": [""],
+  "improved_rewrite": "",
   "encouragement": ""
 }`;
 
+const TOPIC_SYSTEM_PROMPT = `You are a speaking coach creating crisp, engaging impromptu speaking prompts.
+Generate ONE fresh, specific, open-ended speaking prompt tailored to the requested category and difficulty.
+Avoid repeating any previously shown topics.
+Respond ONLY in this exact JSON format with no extra text or markdown:
+{
+  "topic": "",
+  "category": "",
+  "tip": ""
+}
+Rules:
+- "topic" should be 1 clear sentence or question (under 22 words) that is easy to understand at a glance.
+- "category" must be one of: ${TOPIC_CATEGORIES.join(', ')}.
+- "tip" should be 1 short practical speaking hint (under 20 words) for structuring the answer.`;
+
+/**
+ * Strip optional markdown code fences before parsing JSON from Gemini.
+ */
+function parseGeminiJson(text) {
+  const cleaned = String(text || '')
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  return JSON.parse(cleaned);
+}
+
+/**
+ * Generate structured JSON from Gemini, falling back across fast models on errors/timeouts.
+ */
+async function generateJsonWithFallback({ contents, systemInstruction, temperature }) {
+  let lastError;
+  for (const model of MODEL_CANDIDATES) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents,
+        config: {
+          systemInstruction,
+          responseMimeType: 'application/json',
+          ...(typeof temperature === 'number' ? { temperature } : {}),
+          abortSignal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
+        },
+      });
+      return { data: parseGeminiJson(response.text), model };
+    } catch (error) {
+      lastError = error;
+      console.warn(`Model ${model} failed (${error?.status || error?.name || 'error'}):`, error.message);
+    }
+  }
+  throw lastError;
+}
+
+/**
+ * Transcribe base64 audio verbatim using Gemini transcription models with fallback.
+ */
+async function transcribeAudioWithFallback({ audioBase64, mimeType }) {
+  const baseMime = String(mimeType || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+  let lastError;
+
+  for (const model of TRANSCRIBE_MODELS) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { inlineData: { mimeType: baseMime, data: audioBase64 } },
+              { text: TRANSCRIBE_PROMPT },
+            ],
+          },
+        ],
+        config: {
+          abortSignal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
+        },
+      });
+
+      const rawText = (response.text || '').trim();
+      const cleaned = /^\[?(no speech|silence|inaudible|empty)\]?\.?$/i.test(rawText)
+        ? ''
+        : rawText;
+      return { transcript: cleaned, model };
+    } catch (error) {
+      lastError = error;
+      console.warn(`Transcribe model ${model} failed (${error?.status || error?.name || 'error'}):`, error.message);
+    }
+  }
+
+  throw lastError;
+}
+
+/**
+ * Generate coaching feedback from transcript, deterministic metrics, and session context.
+ */
+async function generateCoachingFeedback({ transcript, topic, prepTime, speakTime, metrics }) {
+  const cleanTranscript = String(transcript || '').trim();
+
+  if (!cleanTranscript) {
+    return {
+      fluency_score: 0,
+      clarity_score: 0,
+      clarity_comment: 'No spoken words were detected in this recording.',
+      grammar_issues: [],
+      filler_word_count: 0,
+      fluency_comment:
+        'It looks like no speech was captured. Make sure your microphone is unmuted and speak near the mic.',
+      vocabulary_suggestions: [],
+      structure_comment: 'Record at least 15-30 seconds so we can evaluate your structure and flow.',
+      top_fixes: [
+        'Check that the mic visualizer bars move while you speak.',
+        'Speak clearly for at least 15-20 seconds before stopping.',
+      ],
+      improved_rewrite: '',
+      encouragement:
+        "No worries—check your mic input level and give this topic another try!",
+    };
+  }
+
+  const contextLines = [];
+  if (typeof topic === 'string' && topic.trim()) {
+    contextLines.push(`Topic: ${topic.trim()}`);
+  }
+  if (typeof prepTime === 'number' && Number.isFinite(prepTime)) {
+    contextLines.push(`Preparation time: ${prepTime} seconds`);
+  }
+  if (typeof speakTime === 'number' && Number.isFinite(speakTime) && speakTime > 0) {
+    contextLines.push(`Configured/elapsed speak time: ${speakTime} seconds`);
+  }
+  if (metrics) {
+    contextLines.push(
+      `Measured metrics: ${metrics.wordCount} words, ${metrics.wpm} WPM (${metrics.paceLabel}), ${metrics.pauseCount} pauses (${metrics.longPauseCount} long pauses >= 1.5s, longest ${metrics.longestPauseSec}s), ${metrics.fillerCount} filler words`
+    );
+  }
+
+  const userContent = `${contextLines.join('\n')}\n\nVerbatim spoken transcript:\n${cleanTranscript}`;
+  const { data: feedback } = await generateJsonWithFallback({
+    contents: userContent,
+    systemInstruction: FEEDBACK_SYSTEM_PROMPT,
+  });
+
+  // Keep deterministic filler count anchored to measured breakdown
+  if (metrics && typeof metrics.fillerCount === 'number') {
+    feedback.filler_word_count = metrics.fillerCount;
+  }
+
+  return feedback;
+}
+
+app.get('/api/health', (_req, res) => {
+  res.json({
+    status: 'ok',
+    geminiConfigured: hasConfiguredApiKey,
+    model: MODEL_CANDIDATES[0],
+    fallbackModels: MODEL_CANDIDATES.slice(1),
+    timestamp: new Date().toISOString(),
+  });
+});
+
+app.post('/api/topic', async (req, res) => {
+  const { category = 'All', difficulty = 'Medium', excludeTopics = [] } = req.body || {};
+
+  const safeCategory =
+    category === 'All' || TOPIC_CATEGORIES.includes(category) ? category : 'All';
+  const safeDifficulty = VALID_DIFFICULTIES.has(difficulty) ? difficulty : 'Medium';
+  const recentExclusions = Array.isArray(excludeTopics)
+    ? excludeTopics.slice(-15).map((t) => String(t).trim()).filter(Boolean)
+    : [];
+
+  if (!ai) {
+    return res.json(pickFallbackTopic({ category: safeCategory, excludeTopics: recentExclusions }));
+  }
+
+  try {
+    const promptLines = [
+      `Category: ${safeCategory === 'All' ? 'Any (' + TOPIC_CATEGORIES.join(', ') + ')' : safeCategory}`,
+      `Difficulty: ${safeDifficulty}`,
+    ];
+    if (recentExclusions.length > 0) {
+      promptLines.push(`Avoid these recent topics:\n- ${recentExclusions.join('\n- ')}`);
+    }
+
+    const { data } = await generateJsonWithFallback({
+      contents: promptLines.join('\n'),
+      systemInstruction: TOPIC_SYSTEM_PROMPT,
+      temperature: 1.0,
+    });
+
+    if (typeof data?.topic !== 'string' || !data.topic.trim()) {
+      throw new Error('Invalid topic payload from Gemini');
+    }
+
+    const resolvedCategory = TOPIC_CATEGORIES.includes(data.category)
+      ? data.category
+      : safeCategory === 'All'
+        ? 'Impromptu'
+        : safeCategory;
+
+    return res.json({
+      topic: data.topic.trim(),
+      category: resolvedCategory,
+      tip: typeof data.tip === 'string' ? data.tip.trim() : '',
+      source: 'ai',
+    });
+  } catch (error) {
+    console.warn('Falling back to curated topic after Gemini error:', error.message);
+    return res.json(pickFallbackTopic({ category: safeCategory, excludeTopics: recentExclusions }));
+  }
+});
+
+app.post('/api/analyze-speech', async (req, res) => {
+  try {
+    const {
+      audioBase64,
+      mimeType,
+      topic,
+      prepTime,
+      speakTime,
+      durationSeconds,
+      audioMetrics,
+    } = req.body || {};
+
+    if (typeof audioBase64 !== 'string' || !audioBase64.trim()) {
+      return res.status(400).json({ error: 'Recorded audio (audioBase64) is required.' });
+    }
+
+    if (!ai) {
+      return res.status(503).json({
+        error: 'GEMINI_API_KEY is not configured on the backend server. Add it to .env and restart.',
+      });
+    }
+
+    const { transcript, model: transcribeModel } = await transcribeAudioWithFallback({
+      audioBase64,
+      mimeType,
+    });
+
+    const metrics = computeSpeechMetrics({
+      transcript,
+      durationSeconds: durationSeconds ?? speakTime ?? 0,
+      audioMetrics,
+    });
+
+    const feedback = await generateCoachingFeedback({
+      transcript,
+      topic,
+      prepTime,
+      speakTime: durationSeconds ?? speakTime,
+      metrics,
+    });
+
+    return res.json({
+      transcript,
+      transcribeModel,
+      metrics,
+      feedback,
+    });
+  } catch (error) {
+    console.error('Error analyzing speech:', error);
+    return res.status(500).json({
+      error: 'An error occurred while transcribing and analyzing your speech. Please try again.',
+    });
+  }
+});
+
 app.post('/api/feedback', async (req, res) => {
   try {
-    const { transcript } = req.body;
-    
+    const { transcript, topic, prepTime, speakTime, audioMetrics } = req.body || {};
+
     if (typeof transcript !== 'string') {
       return res.status(400).json({ error: 'Transcript is required and must be a string' });
     }
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.0-flash',
-      contents: transcript,
-      config: {
-        systemInstruction: SYSTEM_PROMPT,
-        responseMimeType: 'application/json',
-      }
-    });
-
-    const responseText = response.text;
-    let feedback;
-    try {
-      feedback = JSON.parse(responseText);
-    } catch (parseError) {
-      console.error('Failed to parse Gemini response:', responseText);
-      return res.status(500).json({ error: 'Failed to parse feedback from AI.' });
+    if (!ai) {
+      return res.status(503).json({
+        error: 'GEMINI_API_KEY is not configured on the backend server. Add it to .env and restart.',
+      });
     }
 
-    res.json(feedback);
+    const metrics = computeSpeechMetrics({
+      transcript,
+      durationSeconds: speakTime || 0,
+      audioMetrics,
+    });
 
+    const feedback = await generateCoachingFeedback({
+      transcript,
+      topic,
+      prepTime,
+      speakTime,
+      metrics,
+    });
+
+    return res.json({
+      ...feedback,
+      metrics,
+    });
   } catch (error) {
     console.error('Error generating feedback:', error);
-    res.status(500).json({ error: 'An error occurred while generating feedback. Please try again.' });
+    return res.status(500).json({ error: 'An error occurred while generating feedback. Please try again.' });
   }
 });
 
