@@ -1,70 +1,64 @@
 # SpeakCoach
 
-SpeakCoach is an AI-powered spoken English practice tool. It allows non-native English speakers to practice speaking spontaneously on various topics and receive instant, structured feedback on their grammar, vocabulary, fluency, and structure.
+SpeakCoach is an AI-powered speaking practice coach. Pick or generate a topic, prepare with a quick scratchpad under a timer, speak naturally, and receive objective delivery metrics plus structured AI coaching.
 
-## 🚀 Live Demo (Frontend)
-The frontend of this application is deployed on GitHub Pages. 
-*(Note: Because this architecture relies on a local Node.js backend to securely interface with the Gemini API, the live GitHub Pages demo is for UI showcase purposes. To use the full AI feedback functionality, the project must be run locally.)*
+### 🚀 Live App
+**[Open SpeakCoach Live → https://unnati9319-art.github.io/SpeakCoach/](https://unnati9319-art.github.io/SpeakCoach/)**
+
+*(Works in Chrome, Brave, Edge, Firefox, and mobile browsers. Note: the backend runs on Render's free tier, so the very first request after ~15 minutes of inactivity may take 30–50 seconds to wake up.)*
 
 ---
 
-## 🛠️ Technology Stack Breakdown
+## ✨ Key Features
 
-This project is built using a modern, lightweight, and scalable stack. Here is a detailed breakdown of each technology and why it was chosen:
+- **AI Random Topic Generator:** Generate fresh prompts by category (*Impromptu*, *Interview*, *Storytelling*, *Opinion*, *Explain Simply*) and difficulty (*Easy*, *Medium*, *Challenging*), or pick from the curated library.
+- **Prep & Speaking Timers + Cue Notes:** Customize both preparation and speaking durations, jot quick bullet notes during prep, and reference them while speaking.
+- **Real Audio Capture & Pause Detection:** Records directly via `MediaRecorder` with a live audio visualizer and Web Audio API silence detection (`0.6s+` pauses and `1.5s+` long pauses).
+- **Verbatim Transcription & Measured Metrics:** Preserves filler words (`um`, `uh`, `you know`, `basically`, etc.) and computes exact **WPM**, **pause counts**, and **filler rate** deterministically in code.
+- **Actionable Coaching & Playback:** Listen back to your recording and review **Fluency** & **Message Clarity** scores, **Top Fixes**, a **Stronger Rewrite**, **Grammar Highlights**, **Vocabulary Upgrades**, and **Retry This Topic**.
 
-### 1. Frontend: React + Vite
-- **React**: Used to build a dynamic, state-driven user interface. The app is designed as a seamless single-page application (SPA) with a clean 5-step flow (Landing → Topic Selection → Preparation → Recording → Feedback) managed entirely through React state without heavy routing libraries.
-- **Vite**: Chosen over Create React App (CRA) for its blazing-fast Hot Module Replacement (HMR) and optimized build times. Vite serves the source code over native ES modules, making local development instantaneous.
+---
 
-### 2. Styling: Tailwind CSS
-- **Tailwind CSS**: A utility-first CSS framework used to rapidly build a custom, minimal, and calming user interface. 
-- **Design Philosophy**: By utilizing Tailwind's `slate` color palette and precise utility classes, the UI avoids the generic look of component libraries (like Bootstrap or MUI) and instead achieves a highly bespoke, premium, and stress-free aesthetic crucial for learning environments.
+## 🛠️ Technology Stack
 
-### 3. Audio Capture: Web Speech API (`SpeechRecognition`)
-- **Web Speech API**: A native browser API that provides built-in speech recognition. 
-- **Why it matters**: Instead of recording heavy audio files, sending them to a third-party server, and paying for transcription (like Whisper or Google Cloud Speech-to-Text), the Web Speech API transcribes the user's voice *locally in the browser* in real-time. This ensures zero latency transcription, zero audio hosting costs, and immediate visual feedback. *(Best supported in Google Chrome).*
-
-### 4. Backend: Node.js + Express
-- **Node.js & Express**: A lightweight backend server designed to do exactly one thing: act as a secure proxy bridge between the React frontend and the Gemini AI.
-- **Security Architecture**: The backend is necessary to securely hold the `GEMINI_API_KEY`. If the frontend directly communicated with Google's servers, the secret API key would be exposed in the browser's network tab.
-
-### 5. AI Engine: Google Gemini 1.5 Flash
-- **Gemini API (`@google/genai`)**: Google's latest generative AI model is used to analyze the raw transcript.
-- **Prompt Engineering**: The backend uses a highly specific System Prompt to ensure the AI acts as an *encouraging* coach. It specifically instructs the AI to expect unscripted, informal speech patterns (like run-on sentences and filler words) so it doesn't penalize the user as harshly as it would written text.
-- **Structured JSON Output**: The AI is forced to return a strict JSON payload, which the frontend parses to render beautiful, distinct UI cards for Grammar, Vocabulary, and Fluency.
+- **Frontend:** React 18, Vite, Tailwind CSS, Lucide Icons (deployed on GitHub Pages via [.github/workflows/deploy.yml](.github/workflows/deploy.yml))
+- **Audio & Pause Detection:** Browser `MediaRecorder` + Web Audio API (`AnalyserNode`)
+- **Backend:** Node.js & Express (`@google/genai`)
+- **AI Models:** Google Gemini (`gemini-3.5-transcribe` with fallback for verbatim transcription; `gemini-3.5-flash-lite` with fallback models for topic generation and coaching)
 
 ---
 
 ## 💻 Local Setup Instructions
 
-To run the fully functional app locally with AI feedback, follow these steps:
-
 ### Prerequisites
-- [Node.js](https://nodejs.org/) (v18 or higher)
-- A Google Gemini API Key
+- [Node.js](https://nodejs.org/) (v18 or higher, with `npm`)
+- A Google Gemini API Key ([Google AI Studio](https://aistudio.google.com/))
 
 ### 1. Environment Setup
-Rename the `.env.example` file in the root directory to `.env` and insert your API key:
+Copy `.env.example` to `.env` in the root directory and add your API key:
+```bash
+cp .env.example .env
+```
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
+PORT=5000
 ```
 
-*(For convenience, a `start_app.bat` and `install_node.bat` script have been provided for Windows users to automate the setup process).*
+*(Optionally copy `frontend/.env.example` to `frontend/.env` if your backend runs on a non-default URL; in local Vite dev mode, requests automatically default to `http://localhost:5000`.)*
 
-### 2. Running the Backend
-Open a terminal in the root directory and run:
+### 2. Run the Backend
 ```bash
 cd backend
 npm install
 npm start
 ```
-The Express server will start on `http://localhost:5000`.
+The Express server starts on `http://localhost:5000`.
 
-### 3. Running the Frontend
-Open a **new** terminal in the root directory and run:
+### 3. Run the Frontend
+In a separate terminal:
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Open the provided Vite local URL (typically `http://localhost:5173`) in **Google Chrome** to begin your practice!
+Open **`http://localhost:5173/SpeakCoach/`** in your browser and allow microphone access to begin practicing.
