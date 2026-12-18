@@ -63,9 +63,7 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
       const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}`;
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: {
-          redirectTo,
-        },
+        options: { redirectTo },
       });
       if (oauthError) throw oauthError;
     } catch (err) {
@@ -155,9 +153,7 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
           onSuccess?.(data.session, { name: cleanName, email: cleanEmail, phone: cleanPhone });
           onClose();
         } else {
-          setNotice(
-            'Account created! Check your email (and spam folder) to confirm, or turn off "Confirm email" in Supabase Auth settings.'
-          );
+          setNotice('Account created! Check your email inbox to confirm, then log in.');
           setMode('login');
           setPassword('');
           setShowPassword(false);
@@ -187,28 +183,28 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in-up"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-900/30 backdrop-blur-sm animate-fade-in-up"
       role="dialog"
       aria-modal="true"
       aria-label={mode === 'signup' ? 'Create account' : 'Log in'}
     >
-      <div className="w-full max-w-md glass-panel rounded-2xl p-6 sm:p-7 relative">
+      <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 relative shadow-[0_24px_80px_rgba(24,24,27,0.18)]">
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 text-raygrey-300 hover:text-white transition-colors p-1.5 rounded-lg hover:bg-white/5"
+          className="btn-spring absolute top-5 right-5 text-ink-400 hover:text-ink-900 p-2 rounded-full hover:bg-surface-100"
           aria-label="Close dialog"
         >
           <X size={18} />
         </button>
 
-        {/* Mode Tabs */}
-        <div className="flex items-center gap-1 bg-dark-900/80 p-1 rounded-xl border border-dark-border mb-6 w-fit">
+        {/* Pill Tabs */}
+        <div className="inline-flex items-center gap-1 bg-surface-100 p-1 rounded-full mb-5">
           <button
             type="button"
             onClick={() => switchMode('signup')}
-            className={`px-4 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-              mode === 'signup' ? 'bg-dark-600 text-white' : 'text-raygrey-200 hover:text-white'
+            className={`btn-spring px-4 py-1.5 rounded-full text-xs font-semibold ${
+              mode === 'signup' ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900'
             }`}
           >
             Sign Up
@@ -216,42 +212,42 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
           <button
             type="button"
             onClick={() => switchMode('login')}
-            className={`px-4 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-              mode === 'login' ? 'bg-dark-600 text-white' : 'text-raygrey-200 hover:text-white'
+            className={`btn-spring px-4 py-1.5 rounded-full text-xs font-semibold ${
+              mode === 'login' ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900'
             }`}
           >
             Log In
           </button>
         </div>
 
-        <h2 className="text-xl font-semibold text-white tracking-[-0.01em] mb-1">
-          {mode === 'signup' ? 'Create your SpeakCoach account' : 'Welcome back'}
+        <h2 className="font-display text-2xl font-bold text-ink-900 tracking-[-0.02em] mb-1">
+          {mode === 'signup' ? 'Create your account' : 'Welcome back'}
         </h2>
-        <p className="text-xs text-raygrey-200 mb-5">
+        <p className="text-xs sm:text-sm text-ink-500 mb-5">
           {mode === 'signup'
-            ? 'Save your speaking sessions and track your progress over time.'
-            : 'Log in to save sessions and view your speaking history.'}
+            ? 'Save your recordings and track your speaking progress.'
+            : 'Sign in to continue your practice history.'}
         </p>
 
         {!isSupabaseConfigured && (
-          <div className="mb-4 p-3 rounded-xl bg-secondary-500/10 border border-secondary-500/30 text-secondary-400 text-xs leading-relaxed">
-            Supabase keys are not connected yet. You can still close this and practice in Guest mode.
+          <div className="mb-4 p-3 rounded-2xl bg-sky-100 text-ink-700 text-xs leading-relaxed">
+            Supabase keys are not configured yet. You can still practice as a guest.
           </div>
         )}
 
         {error && (
-          <div className="mb-4 p-3 rounded-xl bg-primary-500/10 border border-primary-500/35 text-primary-200 text-xs space-y-2">
+          <div className="mb-4 p-3.5 rounded-2xl bg-coral-100 text-coral-500 text-xs space-y-2">
             <div className="flex items-start gap-2">
-              <AlertCircle size={15} className="text-primary-500 shrink-0 mt-0.5" />
-              <span>{error}</span>
+              <AlertCircle size={15} className="shrink-0 mt-0.5" />
+              <span className="font-medium">{error}</span>
             </div>
             {needsEmailConfirm && (
-              <div className="pl-6 flex items-center gap-3">
+              <div className="pl-6">
                 <button
                   type="button"
                   onClick={handleResendConfirmation}
                   disabled={resending}
-                  className="text-white underline hover:text-primary-200 disabled:opacity-50"
+                  className="text-ink-900 font-semibold underline disabled:opacity-50"
                 >
                   {resending ? 'Sending...' : 'Resend confirmation email'}
                 </button>
@@ -261,7 +257,7 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
         )}
 
         {notice && (
-          <div className="mb-4 p-3 rounded-xl bg-mint-400/10 border border-mint-400/30 text-mint-400 text-xs flex items-start gap-2">
+          <div className="mb-4 p-3.5 rounded-2xl bg-mint-100 text-mint-500 text-xs flex items-start gap-2 font-medium">
             <CheckCircle2 size={15} className="shrink-0 mt-0.5" />
             <span>{notice}</span>
           </div>
@@ -271,7 +267,7 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
           type="button"
           onClick={handleGoogleSignIn}
           disabled={loading || googleLoading}
-          className="w-full ray-card hover:border-white/20 rounded-xl py-2.5 px-4 text-sm font-medium text-white inline-flex items-center justify-center gap-2.5 transition-all disabled:opacity-50"
+          className="btn-soft w-full py-3 px-4 text-sm inline-flex items-center justify-center gap-2.5 disabled:opacity-50"
         >
           <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -294,75 +290,73 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
           <span>{googleLoading ? 'Connecting to Google...' : 'Continue with Google'}</span>
         </button>
 
-        <div className="relative my-4 flex items-center">
-          <div className="flex-grow border-t border-dark-border" />
-          <span className="mx-3 text-[11px] font-mono uppercase tracking-wider text-raygrey-300">
-            or with email
-          </span>
-          <div className="flex-grow border-t border-dark-border" />
+        <div className="relative my-5 flex items-center">
+          <div className="flex-grow border-t border-black/[0.06]" />
+          <span className="mx-3 text-xs text-ink-400">or with email</span>
+          <div className="flex-grow border-t border-black/[0.06]" />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           {mode === 'signup' && (
             <div>
-              <label className="block text-xs font-medium text-raygrey-200 mb-1.5">
+              <label className="block text-xs font-medium text-ink-700 mb-1.5">
                 Full Name
               </label>
-              <div className="ray-card rounded-xl px-3 flex items-center focus-within:border-primary-500/50">
-                <User size={15} className="text-raygrey-300 mr-2.5 shrink-0" />
+              <div className="bg-surface-100 rounded-2xl px-3.5 flex items-center focus-within:bg-white focus-within:ring-2 focus-within:ring-ink-900/10 transition-all">
+                <User size={15} className="text-ink-400 mr-2.5 shrink-0" />
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Unnati Sharma"
-                  className="w-full py-2.5 bg-transparent text-white placeholder-raygrey-300 outline-none text-sm"
+                  className="w-full py-3 bg-transparent text-ink-900 placeholder-ink-400 outline-none text-sm"
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-raygrey-200 mb-1.5">
+            <label className="block text-xs font-medium text-ink-700 mb-1.5">
               Email Address
             </label>
-            <div className="ray-card rounded-xl px-3 flex items-center focus-within:border-primary-500/50">
-              <Mail size={15} className="text-raygrey-300 mr-2.5 shrink-0" />
+            <div className="bg-surface-100 rounded-2xl px-3.5 flex items-center focus-within:bg-white focus-within:ring-2 focus-within:ring-ink-900/10 transition-all">
+              <Mail size={15} className="text-ink-400 mr-2.5 shrink-0" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full py-2.5 bg-transparent text-white placeholder-raygrey-300 outline-none text-sm"
+                className="w-full py-3 bg-transparent text-ink-900 placeholder-ink-400 outline-none text-sm"
               />
             </div>
           </div>
 
           {mode === 'signup' && (
             <div>
-              <label className="block text-xs font-medium text-raygrey-200 mb-1.5">
-                Phone Number <span className="text-raygrey-300 font-normal">(optional)</span>
+              <label className="block text-xs font-medium text-ink-700 mb-1.5">
+                Phone Number <span className="text-ink-400 font-normal">(optional)</span>
               </label>
-              <div className="ray-card rounded-xl px-3 flex items-center focus-within:border-primary-500/50">
-                <Phone size={15} className="text-raygrey-300 mr-2.5 shrink-0" />
+              <div className="bg-surface-100 rounded-2xl px-3.5 flex items-center focus-within:bg-white focus-within:ring-2 focus-within:ring-ink-900/10 transition-all">
+                <Phone size={15} className="text-ink-400 mr-2.5 shrink-0" />
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+91 98765 43210"
-                  className="w-full py-2.5 bg-transparent text-white placeholder-raygrey-300 outline-none text-sm"
+                  className="w-full py-3 bg-transparent text-ink-900 placeholder-ink-400 outline-none text-sm"
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-raygrey-200 mb-1.5">
+            <label className="block text-xs font-medium text-ink-700 mb-1.5">
               Password
             </label>
-            <div className="ray-card rounded-xl px-3 flex items-center focus-within:border-primary-500/50">
-              <Lock size={15} className="text-raygrey-300 mr-2.5 shrink-0" />
+            <div className="bg-surface-100 rounded-2xl px-3.5 flex items-center focus-within:bg-white focus-within:ring-2 focus-within:ring-ink-900/10 transition-all">
+              <Lock size={15} className="text-ink-400 mr-2.5 shrink-0" />
               <input
                 type={showPassword ? 'text' : 'password'}
                 required
@@ -370,12 +364,12 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 6 characters"
-                className="w-full py-2.5 bg-transparent text-white placeholder-raygrey-300 outline-none text-sm"
+                className="w-full py-3 bg-transparent text-ink-900 placeholder-ink-400 outline-none text-sm"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="ml-2 p-1 text-raygrey-300 hover:text-white transition-colors shrink-0"
+                className="ml-2 p-1 text-ink-400 hover:text-ink-900 transition-colors shrink-0"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 title={showPassword ? 'Hide password' : 'Show password'}
               >
@@ -386,8 +380,8 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
 
           <button
             type="submit"
-            disabled={loading}
-            className="ray-btn-light w-full rounded-xl py-2.5 text-sm font-semibold mt-2 disabled:opacity-50"
+            disabled={loading || googleLoading}
+            className="btn-dark w-full py-3.5 text-sm mt-2 disabled:opacity-50"
           >
             {loading
               ? 'Please wait...'

@@ -7,85 +7,81 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Authentic Raycast grey & obsidian surface ramp
-        dark: {
-          900: '#07080a',
-          800: '#0c0d0f',
-          700: '#111214',
-          600: '#1b1c1e',
-          500: '#2f3031',
-          400: '#434345',
-          border: 'rgba(255, 255, 255, 0.08)',
+        canvas: '#ffffff',
+        surface: {
+          50: '#fafafa',
+          100: '#f5f5f7',
+          200: '#ededf0',
+          300: '#e2e2e7',
         },
-        // Signature Raycast coral-red accent (--red-dark)
-        primary: {
-          600: '#e5484d',
-          500: '#ff6363',
-          400: '#ff8585',
-          200: '#ffcdcd',
-          glow: 'rgba(255, 99, 99, 0.45)',
+        ink: {
+          900: '#18181b',
+          700: '#3f3f46',
+          500: '#71717a',
+          400: '#a1a1aa',
         },
-        // Raycast sky blue accent (--blue-dark)
-        secondary: {
-          500: '#56c2ff',
-          400: '#8cd6ff',
-          glow: 'rgba(86, 194, 255, 0.4)',
+        // Friendly Family-inspired accent palette
+        coral: {
+          500: '#ff5a36',
+          400: '#ff7a59',
+          100: '#fff1ed',
         },
-        // Raycast semantic emerald & grey text tokens
+        sky: {
+          500: '#1da1f2',
+          400: '#38bdf8',
+          100: '#eef8ff',
+        },
         mint: {
-          400: '#59d499',
+          500: '#16c775',
+          400: '#22d984',
+          100: '#ecfdf3',
         },
-        raygrey: {
-          50: '#e6e6e6',
-          100: '#cdcece',
-          200: '#9c9c9d',
-          300: '#6a6b6c',
+        sunny: {
+          500: '#f59e0b',
+          400: '#fbbf24',
+          100: '#fffbeb',
         },
       },
       fontFamily: {
+        display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Menlo', 'Monaco', 'monospace'],
+        mono: ['"JetBrains Mono"', 'Menlo', 'Monaco', 'monospace'],
       },
       animation: {
-        'float': 'float 6s ease-in-out infinite',
-        'pulse-glow': 'pulse-glow 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'fade-in-up': 'fadeInUp 0.55s cubic-bezier(0.23, 1, 0.32, 1) forwards',
-        'hero-title-pop': 'heroTitlePop 0.9s 0.45s cubic-bezier(0.16, 1, 0.3, 1) both',
-        'hero-tagline': 'heroFadeUp 0.85s 0.9s cubic-bezier(0.23, 1, 0.32, 1) both',
-        'hero-controls': 'heroFadeUp 0.85s 1.25s cubic-bezier(0.23, 1, 0.32, 1) both',
-        'ray-sweep': 'raySweep 1.35s cubic-bezier(0.16, 1, 0.3, 1) both',
-        'ray-sweep-delayed': 'raySweep 1.5s 0.18s cubic-bezier(0.16, 1, 0.3, 1) both',
-        'ray-breathe': 'rayBreathe 7s 1.4s ease-in-out infinite',
+        'float-slow': 'floatSlow 6.5s ease-in-out infinite',
+        'float-reverse': 'floatReverse 7.5s ease-in-out infinite',
+        'fade-in-up': 'fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        'hero-title-pop': 'heroTitlePop 0.9s 0.4s cubic-bezier(0.16, 1, 0.3, 1) both',
+        'hero-tagline': 'heroFadeUp 0.85s 0.85s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'hero-controls': 'heroFadeUp 0.85s 1.2s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'ray-sweep': 'raySweep 1.3s cubic-bezier(0.16, 1, 0.3, 1) both',
+        'ray-sweep-delayed': 'raySweep 1.5s 0.16s cubic-bezier(0.16, 1, 0.3, 1) both',
       },
       keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-8px)' },
+        floatSlow: {
+          '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+          '50%': { transform: 'translateY(-10px) rotate(2deg)' },
         },
-        'pulse-glow': {
-          '0%, 100%': { opacity: 1, transform: 'scale(1)' },
-          '50%': { opacity: 0.82, transform: 'scale(1.03)' },
+        floatReverse: {
+          '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+          '50%': { transform: 'translateY(9px) rotate(-2deg)' },
         },
         fadeInUp: {
-          '0%': { opacity: '0', transform: 'translateY(16px)' },
+          '0%': { opacity: '0', transform: 'translateY(14px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
         heroTitlePop: {
-          '0%': { opacity: '0', transform: 'translateY(24px) scale(0.92)', filter: 'blur(8px)' },
+          '0%': { opacity: '0', transform: 'translateY(22px) scale(0.92)', filter: 'blur(8px)' },
           '100%': { opacity: '1', transform: 'translateY(0) scale(1)', filter: 'blur(0)' },
         },
         heroFadeUp: {
-          '0%': { opacity: '0', transform: 'translateY(18px)' },
+          '0%': { opacity: '0', transform: 'translateY(16px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
         raySweep: {
-          '0%': { opacity: '0', transform: 'translate3d(-6%, -10%, 0) scale(0.86)' },
+          '0%': { opacity: '0', transform: 'translate3d(-5%, -8%, 0) scale(0.88)' },
           '60%': { opacity: '1' },
-          '100%': { opacity: '0.95', transform: 'translate3d(0, 0, 0) scale(1)' },
-        },
-        rayBreathe: {
-          '0%, 100%': { opacity: '0.88', transform: 'scale(1)' },
-          '50%': { opacity: '1', transform: 'scale(1.04)' },
+          '100%': { opacity: '0.9', transform: 'translate3d(0, 0, 0) scale(1)' },
         },
       },
     },

@@ -4,91 +4,88 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
     @apply antialiased min-h-screen flex flex-col font-sans overflow-x-hidden;
-    color: #cdcece;
-    background-color: #07080a;
-    background-image:
-      radial-gradient(60% 45% at 50% 0%, rgba(255, 99, 99, 0.08) 0%, rgba(7, 8, 10, 0) 70%),
-      radial-gradient(45% 40% at 85% 15%, rgba(86, 194, 255, 0.04) 0%, rgba(7, 8, 10, 0) 70%);
-    background-attachment: fixed;
+    color: #18181b;
+    background-color: #ffffff;
   }
 }
 
-/* Raycast translucent card & panel surfaces */
-.glass-panel {
-  background: linear-gradient(137deg, rgba(17, 18, 20, 0.84) 4.87%, rgba(12, 13, 15, 0.94) 75.88%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 24px 60px rgba(0, 0, 0, 0.72);
-  @apply backdrop-blur-xl;
-}
-
-.ray-card {
-  background: linear-gradient(45deg, #0c0d0f 0%, #111214 100%);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-/* Signature Raycast crisp light CTA button */
-.ray-btn-light {
-  color: #111214;
-  background: #e6e6e6;
-  box-shadow:
-    0 0 0 2px rgba(0, 0, 0, 0.5),
-    0 0 16px rgba(255, 255, 255, 0.18),
-    inset 0 -1px 0.4px rgba(0, 0, 0, 0.22),
-    inset 0 1px 0.4px #ffffff;
-  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease;
-}
-
-.ray-btn-light:hover:not(:disabled) {
-  background: #ffffff;
-  box-shadow:
-    0 0 0 2px rgba(0, 0, 0, 0.5),
-    0 0 22px rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0.4px rgba(0, 0, 0, 0.2),
-    inset 0 1px 0.4px #ffffff;
-}
-
-.ray-btn-light:active:not(:disabled) {
-  background: #cdcece;
-  transform: translateY(1px) scale(0.99);
-}
-
-/* Volumetric diagonal light rays inspired by raycast.com hero */
-.ray-hero-beams {
+/* Luminous warm light-ray sweep on pure white canvas */
+.family-hero-beams {
   background:
     conic-gradient(
-      from 200deg at 50% -8%,
+      from 206deg at 52% -8%,
       transparent 0deg,
-      rgba(255, 99, 99, 0.22) 18deg,
-      transparent 34deg,
-      rgba(255, 133, 133, 0.16) 52deg,
-      transparent 72deg,
-      rgba(255, 99, 99, 0.26) 92deg,
-      transparent 118deg
+      rgba(56, 189, 248, 0.16) 12deg,
+      transparent 24deg,
+      rgba(255, 90, 54, 0.14) 40deg,
+      transparent 54deg,
+      rgba(251, 191, 36, 0.14) 68deg,
+      transparent 82deg
     ),
-    radial-gradient(62% 54% at 50% 6%, rgba(255, 99, 99, 0.28) 0%, rgba(255, 99, 99, 0.08) 45%, transparent 75%);
-  filter: blur(28px);
+    radial-gradient(50% 44% at 50% 4%, rgba(56, 189, 248, 0.14) 0%, rgba(255, 90, 54, 0.08) 45%, transparent 80%);
+  filter: blur(22px);
 }
 
-.ray-hero-streaks {
+.family-hero-streaks {
   background-image:
-    linear-gradient(125deg, transparent 22%, rgba(255, 99, 99, 0.14) 28%, rgba(255, 205, 205, 0.08) 31%, transparent 37%),
-    linear-gradient(125deg, transparent 48%, rgba(255, 99, 99, 0.18) 54%, rgba(255, 255, 255, 0.06) 56%, transparent 62%),
-    linear-gradient(125deg, transparent 67%, rgba(255, 99, 99, 0.12) 72%, transparent 77%);
-  mask-image: radial-gradient(75% 70% at 50% 15%, #000 15%, transparent 80%);
-  -webkit-mask-image: radial-gradient(75% 70% at 50% 15%, #000 15%, transparent 80%);
+    linear-gradient(122deg, transparent 20%, rgba(56, 189, 248, 0.14) 24.5%, rgba(255, 255, 255, 0.7) 25.5%, transparent 29%),
+    linear-gradient(122deg, transparent 44%, rgba(255, 90, 54, 0.14) 48%, rgba(255, 255, 255, 0.7) 49%, transparent 53%),
+    linear-gradient(122deg, transparent 65%, rgba(22, 199, 117, 0.12) 69%, transparent 73%);
+  mask-image: radial-gradient(75% 65% at 50% 10%, #000 10%, transparent 85%);
+  -webkit-mask-image: radial-gradient(75% 65% at 50% 10%, #000 10%, transparent 85%);
 }
 
-/* Custom Scrollbar */
+/* Tactile springy Family-style pill buttons */
+.btn-spring {
+  transition:
+    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 180ms ease,
+    box-shadow 220ms ease,
+    opacity 180ms ease;
+}
+
+.btn-spring:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.btn-spring:active:not(:disabled) {
+  transform: translateY(0px) scale(0.96);
+}
+
+.btn-dark {
+  @apply btn-spring rounded-full font-semibold text-white;
+  background: #18181b;
+  box-shadow: 0 8px 20px rgba(24, 24, 27, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.btn-dark:hover:not(:disabled) {
+  background: #27272a;
+  box-shadow: 0 12px 26px rgba(24, 24, 27, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.btn-soft {
+  @apply btn-spring rounded-full font-semibold;
+  color: #18181b;
+  background: #f3f3f6;
+}
+
+.btn-soft:hover:not(:disabled) {
+  background: #e9e9ee;
+}
+
+/* Soft tonal surface (no harsh borders) */
+.soft-panel {
+  background: #f7f7f9;
+}
+
+/* Clean custom scrollbar */
 .custom-scrollbar {
-  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+  scrollbar-color: rgba(24, 24, 27, 0.15) transparent;
 }
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
@@ -97,8 +94,9 @@
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  @apply bg-dark-500 rounded-full;
+  background: rgba(24, 24, 27, 0.14);
+  border-radius: 9999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  @apply bg-primary-500/50;
+  background: rgba(24, 24, 27, 0.28);
 }

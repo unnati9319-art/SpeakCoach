@@ -1,6 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Lightbulb, ArrowLeft, Play } from 'lucide-react';
 
+function formatClock(totalSeconds) {
+  const safe = Math.max(0, totalSeconds);
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
 export default function PreparationScreen({
   topic,
   topicMeta,
@@ -51,115 +58,98 @@ export default function PreparationScreen({
     onComplete();
   };
 
-  const radius = 52;
-  const circumference = 2 * Math.PI * radius;
-  const maxTime = Math.max(prepTime, 1);
-  const strokeDashoffset = circumference - (timeLeft / maxTime) * circumference;
+  const progress = prepTime > 0 ? Math.max(0, Math.min(100, (timeLeft / prepTime) * 100)) : 0;
+  const isUrgent = timeLeft <= 10;
 
   return (
-    <div className="flex flex-col items-center justify-between flex-grow animate-fade-in-up space-y-6">
-      {/* Topic Header */}
-      <div className="text-center w-full space-y-2">
-        <div className="flex items-center justify-center gap-2">
-          <h2 className="text-xs font-mono font-semibold text-primary-400 uppercase tracking-[0.2em]">
-            Preparation
-          </h2>
-          {topicMeta?.category && (
-            <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-md bg-dark-900 border border-dark-border text-raygrey-200">
-              {topicMeta.category}
-            </span>
+    <div className="flex-grow flex items-center justify-center animate-fade-in-up py-6">
+      <div className="w-full max-w-3xl mx-auto space-y-8">
+        {/* Centered Open Prompt & Countdown */}
+        <div className="text-center space-y-4">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface-100 text-xs font-medium text-ink-700">
+            <span>Prepare</span>
+            {topicMeta?.category && (
+              <>
+                <span className="text-ink-400">·</span>
+                <span className="text-ink-500">{topicMeta.category}</span>
+              </>
+            )}
+          </div>
+
+          <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-ink-900 leading-tight">
+            “{topic}”
+          </h1>
+
+          {topicMeta?.tip && (
+            <p className="text-sm text-ink-500 max-w-lg mx-auto inline-flex items-center justify-center gap-2">
+              <Lightbulb size={15} className="text-sunny-500 shrink-0" />
+              <span>{topicMeta.tip}</span>
+            </p>
           )}
         </div>
-        <h3 className="text-2xl md:text-3xl font-semibold tracking-[-0.02em] text-white px-2 leading-tight">
-          {topic}
-        </h3>
-        {topicMeta?.tip && (
-          <p className="text-xs sm:text-sm text-raygrey-200 max-w-xl mx-auto flex items-center justify-center gap-1.5 pt-1">
-            <Lightbulb size={14} className="text-secondary-500 shrink-0" />
-            <span>{topicMeta.tip}</span>
-          </p>
-        )}
-      </div>
 
-      {/* Circular Countdown Timer */}
-      <div className="relative flex items-center justify-center animate-pulse-glow">
-        <svg className="w-36 h-36 transform -rotate-90">
-          <circle
-            cx="72"
-            cy="72"
-            r={radius}
-            stroke="rgba(255,255,255,0.06)"
-            strokeWidth="7"
-            fill="transparent"
-          />
-          <circle
-            cx="72"
-            cy="72"
-            r={radius}
-            stroke="url(#prep-ray-gradient)"
-            strokeWidth="7"
-            fill="transparent"
-            strokeDasharray={circumference}
-            strokeDashoffset={strokeDashoffset}
-            className="transition-all duration-1000 ease-linear"
-            strokeLinecap="round"
-            style={{ filter: 'drop-shadow(0 0 10px rgba(255, 99, 99, 0.45))' }}
-          />
-          <defs>
-            <linearGradient id="prep-ray-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#ff6363" />
-              <stop offset="100%" stopColor="#ffcdcd" />
-            </linearGradient>
-          </defs>
-        </svg>
-        <div className="absolute flex flex-col items-center justify-center">
-          <span className="text-4xl font-mono font-bold text-white tabular-nums">
-            {timeLeft}
-          </span>
-          <span className="text-[10px] font-mono uppercase tracking-widest text-raygrey-300">
-            sec
-          </span>
+        {/* Clean Progress Track + Timer */}
+        <div className="max-w-md mx-auto space-y-2.5">
+          <div className="flex items-baseline justify-between">
+            <span className="text-xs font-medium text-ink-500">
+              Recording begins when timer ends
+            </span>
+            <span
+              className={`text-3xl font-mono font-semibold tabular-nums ${
+                isUrgent ? 'text-coral-500' : 'text-ink-900'
+              }`}
+            >
+              {formatClock(timeLeft)}
+            </span>
+          </div>
+          <div className="w-full h-2 rounded-full bg-surface-100 overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-1000 ease-linear ${
+                isUrgent ? 'bg-coral-500' : 'bg-sky-500'
+              }`}
+              style={{ width: `${progress}%` }}
+            />
+          </div>
         </div>
-      </div>
 
-      {/* Quick Scratchpad */}
-      <div className="w-full max-w-xl space-y-2">
-        <div className="flex items-center justify-between text-xs text-raygrey-200 px-1">
-          <span className="font-medium text-raygrey-100">Quick Bullet Notes (optional)</span>
-          <span className="font-mono text-[11px] text-raygrey-300">
-            PREP: Point · Reason · Example · Point
-          </span>
+        {/* Soft Borderless Cue Notes Pad */}
+        <div className="soft-panel rounded-3xl p-5 sm:p-6 space-y-3">
+          <div className="flex items-center justify-between text-xs text-ink-500">
+            <span className="font-semibold text-ink-900">Quick Notes (optional)</span>
+            <span>Visible while you speak</span>
+          </div>
+          <textarea
+            value={prepNotes}
+            onChange={(e) => setPrepNotes(e.target.value)}
+            rows={4}
+            placeholder={'Point: Your main thought in 1 sentence\nReason & Example: One concrete story\nWrap: Closing line'}
+            className="w-full bg-transparent text-ink-900 placeholder-ink-400 outline-none text-sm sm:text-base leading-relaxed resize-none"
+            autoFocus
+          />
         </div>
-        <textarea
-          value={prepNotes}
-          onChange={(e) => setPrepNotes(e.target.value)}
-          rows={3}
-          placeholder="- Main point&#10;- Supporting example&#10;- Closing thought"
-          className="w-full px-4 py-3 bg-dark-900/75 rounded-xl border border-dark-border text-white placeholder-raygrey-300 focus:ring-1 focus:ring-primary-500/70 focus:border-primary-500/70 outline-none text-sm leading-relaxed resize-none custom-scrollbar"
-        />
-      </div>
 
-      {/* Controls */}
-      <div className="flex flex-wrap items-center justify-center gap-4 w-full">
-        {onBack && (
+        {/* Springy Pill Actions */}
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              className="btn-soft px-5 py-3 text-sm inline-flex items-center gap-1.5"
+            >
+              <ArrowLeft size={15} />
+              <span>Back</span>
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-raygrey-200 hover:text-white transition-colors px-4 py-2.5"
+            onClick={handleSkip}
+            className="btn-dark px-7 py-3 text-sm sm:text-base inline-flex items-center gap-2"
           >
-            <ArrowLeft size={15} />
-            <span>Change Topic</span>
+            <Play size={14} fill="currentColor" />
+            <span>Start Speaking Now</span>
           </button>
-        )}
-
-        <button
-          type="button"
-          onClick={handleSkip}
-          className="ray-btn-light inline-flex items-center gap-2 text-sm font-semibold px-6 py-2.5 rounded-xl"
-        >
-          <Play size={14} fill="currentColor" />
-          <span>Start Speaking Now</span>
-        </button>
+        </div>
       </div>
     </div>
   );

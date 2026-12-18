@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { History, LogOut, LogIn } from 'lucide-react';
+import { History, LogOut } from 'lucide-react';
 import LandingScreen from './components/LandingScreen';
 import TopicSelectionScreen from './components/TopicSelectionScreen';
+import TopicBrowserScreen from './components/TopicBrowserScreen';
 import PreparationScreen from './components/PreparationScreen';
 import RecordingScreen from './components/RecordingScreen';
 import FeedbackScreen from './components/FeedbackScreen';
@@ -9,10 +10,11 @@ import HistoryScreen from './components/HistoryScreen';
 import AuthModal from './components/AuthModal';
 import BrandMark from './components/BrandMark';
 import { supabase, isSupabaseConfigured } from './config/supabase';
+import { pickRandomLocalTopic } from './data/topics';
 
 const FLOW_STEPS = [
-  { id: 'topic', label: 'Topic' },
-  { id: 'prep', label: 'Prep' },
+  { id: 'topic', label: 'Home' },
+  { id: 'prep', label: 'Prepare' },
   { id: 'recording', label: 'Speak' },
   { id: 'feedback', label: 'Feedback' },
 ];
@@ -24,6 +26,8 @@ function App() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState('signup');
 
+  const [spotlight, setSpotlight] = useState(() => pickRandomLocalTopic('All'));
+  const [difficulty, setDifficulty] = useState('Medium');
   const [selectedTopic, setSelectedTopic] = useState('');
   const [topicMeta, setTopicMeta] = useState(null);
   const [prepTime, setPrepTime] = useState(60);
@@ -64,7 +68,6 @@ function App() {
     };
   }, [applySessionUser]);
 
-  // Revoke previous object URL when replaced or unmounted
   useEffect(() => {
     const currentUrl = recordingResult?.audioUrl;
     return () => {
@@ -89,108 +92,106 @@ function App() {
     goToScreen('landing');
   };
 
+  const handleSelectTopic = (topic, options) => {
+    setSelectedTopic(topic);
+    setTopicMeta(options?.meta || null);
+    setPrepTime(options?.prepTime ?? prepTime);
+    setSpeakTime(options?.speakTime ?? speakTime);
+    setPrepNotes('');
+    setRecordingResult(null);
+    goToScreen('prep');
+  };
+
   const authUser = session?.user || null;
   const authToken = session?.access_token || '';
-  const activeStepIndex = FLOW_STEPS.findIndex((step) => step.id === currentScreen);
+  const activeStepId = currentScreen === 'browse' ? 'topic' : currentScreen;
+  const activeStepIndex = FLOW_STEPS.findIndex((step) => step.id === activeStepId);
 
   return (
-    <div className="min-h-screen flex flex-col bg-dark-900 text-raygrey-100 relative overflow-x-hidden">
-      {/* Raycast-style floating glass top navigation bar */}
-      <header className="sticky top-4 z-30 px-4 sm:px-6 w-full max-w-5xl mx-auto">
-        <div className="glass-panel rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
+    <div className="min-h-screen flex flex-col bg-canvas text-ink-900 relative overflow-x-hidden">
+      {/* Clean Family-style Top Navigation */}
+      <header className="sticky top-0 z-30 bg-white/85 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={() => {
               setRecordingResult(null);
               goToScreen('landing');
             }}
-            className="flex items-center gap-2.5 text-left group shrink-0"
+            className="flex items-center gap-2.5 text-left group btn-spring"
           >
-            <BrandMark className="w-6 h-6 transition-transform duration-300 group-hover:scale-105" />
-            <span className="text-sm font-semibold tracking-tight text-white">
+            <BrandMark className="w-7 h-7" />
+            <span className="font-display text-base font-bold tracking-tight text-ink-900">
               SpeakCoach
             </span>
           </button>
 
-          {currentScreen === 'landing' ? (
-            <span className="font-mono text-[11px] text-raygrey-300 hidden md:inline tracking-wide">
-              Impromptu · Interview · Clarity
-            </span>
-          ) : currentScreen === 'history' ? (
-            <span className="font-mono text-xs text-primary-400">
-              Practice History
-            </span>
-          ) : (
-            <nav className="hidden sm:flex items-center gap-1" aria-label="Practice progress">
+          {currentScreen !== 'landing' && currentScreen !== 'history' && (
+            <nav className="hidden md:flex items-center gap-6" aria-label="Session progress">
               {FLOW_STEPS.map((step, idx) => {
-                const isActive = step.id === currentScreen;
+                const isActive = step.id === activeStepId;
                 const isDone = activeStepIndex > idx;
                 return (
-                  <div
+                  <span
                     key={step.id}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                    className={`text-sm font-medium transition-colors ${
                       isActive
-                        ? 'bg-primary-500/15 text-primary-400 border border-primary-500/35'
+                        ? 'text-ink-900 font-semibold'
                         : isDone
-                          ? 'text-raygrey-100'
-                          : 'text-raygrey-300'
+                          ? 'text-ink-500'
+                          : 'text-ink-400'
                     }`}
                   >
                     {step.label}
-                  </div>
+                  </span>
                 );
               })}
             </nav>
           )}
 
-          <div className="flex items-center gap-2 shrink-0">
+          {currentScreen === 'history' && (
+            <span className="text-sm font-semibold text-ink-900 hidden md:inline">
+              Practice History
+            </span>
+          )}
+
+          <div className="flex items-center gap-2.5 shrink-0">
             {authUser ? (
               <>
                 <button
                   type="button"
                   onClick={() => goToScreen(currentScreen === 'history' ? 'topic' : 'history')}
-                  className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg border transition-colors ${
-                    currentScreen === 'history'
-                      ? 'bg-primary-500/15 border-primary-500/35 text-primary-400'
-                      : 'bg-dark-800 border-dark-border text-raygrey-100 hover:text-white'
-                  }`}
+                  className="btn-soft px-4 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5"
                 >
-                  <History size={13} className="text-secondary-500" />
-                  <span className="hidden sm:inline">
-                    {currentScreen === 'history' ? 'Practice' : 'History'}
-                  </span>
+                  <History size={14} />
+                  <span>{currentScreen === 'history' ? 'Home' : 'History'}</span>
                 </button>
-
-                {userName.trim() && (
-                  <span className="text-xs font-mono text-raygrey-200 bg-dark-800 border border-dark-border px-2.5 py-1.5 rounded-lg hidden sm:inline max-w-[130px] truncate">
-                    {userName.trim()}
-                  </span>
-                )}
 
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="p-1.5 rounded-lg bg-dark-800 border border-dark-border text-raygrey-200 hover:text-primary-400 transition-colors"
+                  className="btn-soft p-2 text-ink-500 hover:text-coral-500"
                   title="Log out"
                   aria-label="Log out"
                 >
-                  <LogOut size={14} />
+                  <LogOut size={15} />
                 </button>
               </>
             ) : (
               <>
-                {userName.trim() && currentScreen !== 'landing' && (
-                  <span className="text-xs font-mono text-raygrey-200 bg-dark-800 border border-dark-border px-2.5 py-1 rounded-lg hidden sm:inline">
-                    {userName.trim()}
-                  </span>
-                )}
                 <button
                   type="button"
                   onClick={() => openAuth('login')}
-                  className="inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1.5 rounded-lg bg-primary-500/10 border border-primary-500/25 text-primary-400 hover:bg-primary-500/20 transition-colors"
+                  className="btn-soft px-4 py-2 text-xs sm:text-sm"
                 >
-                  <LogIn size={12} />
-                  <span>Log In</span>
+                  Log In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAuth('signup')}
+                  className="btn-dark px-4 py-2 text-xs sm:text-sm"
+                >
+                  Get Started
                 </button>
               </>
             )}
@@ -211,88 +212,88 @@ function App() {
           />
         </main>
       ) : (
-        <main className="flex-grow flex items-center justify-center p-4 sm:p-8 relative">
-          {/* Subtle ambient Raycast top coral glow for inner screens */}
-          <div
-            className="pointer-events-none absolute top-0 inset-x-0 h-80"
-            style={{
-              background:
-                'radial-gradient(50% 60% at 50% 0%, rgba(255, 99, 99, 0.1) 0%, transparent 100%)',
-            }}
-          />
+        <main
+          className={`flex-grow w-full max-w-6xl mx-auto px-5 sm:px-8 flex flex-col ${
+            currentScreen === 'topic' ? 'py-0' : 'py-6 sm:py-10'
+          }`}
+        >
+          {currentScreen === 'topic' && (
+            <TopicSelectionScreen
+              userName={userName || 'Speaker'}
+              prepTime={prepTime}
+              speakTime={speakTime}
+              difficulty={difficulty}
+              spotlight={spotlight}
+              setSpotlight={setSpotlight}
+              onSelect={handleSelectTopic}
+              onOpenBrowser={() => goToScreen('browse')}
+            />
+          )}
 
-          <div className="w-full max-w-3xl glass-panel rounded-[1.5rem] p-6 sm:p-9 min-h-[540px] flex flex-col relative overflow-hidden">
-            <div className="relative z-10 flex-grow flex flex-col">
-              {currentScreen === 'topic' && (
-                <TopicSelectionScreen
-                  userName={userName || 'Speaker'}
-                  defaultPrepTime={prepTime}
-                  defaultSpeakTime={speakTime}
-                  onSelect={(topic, options) => {
-                    setSelectedTopic(topic);
-                    setTopicMeta(options?.meta || null);
-                    setPrepTime(options?.prepTime ?? 60);
-                    setSpeakTime(options?.speakTime ?? 60);
-                    setPrepNotes('');
-                    setRecordingResult(null);
-                    goToScreen('prep');
-                  }}
-                />
-              )}
+          {currentScreen === 'browse' && (
+            <TopicBrowserScreen
+              prepTime={prepTime}
+              setPrepTime={setPrepTime}
+              speakTime={speakTime}
+              setSpeakTime={setSpeakTime}
+              difficulty={difficulty}
+              setDifficulty={setDifficulty}
+              onSelect={handleSelectTopic}
+              onBack={() => goToScreen('topic')}
+            />
+          )}
 
-              {currentScreen === 'prep' && (
-                <PreparationScreen
-                  topic={selectedTopic}
-                  topicMeta={topicMeta}
-                  prepTime={prepTime}
-                  prepNotes={prepNotes}
-                  setPrepNotes={setPrepNotes}
-                  onBack={() => goToScreen('topic')}
-                  onComplete={() => goToScreen('recording')}
-                />
-              )}
+          {currentScreen === 'prep' && (
+            <PreparationScreen
+              topic={selectedTopic}
+              topicMeta={topicMeta}
+              prepTime={prepTime}
+              prepNotes={prepNotes}
+              setPrepNotes={setPrepNotes}
+              onBack={() => goToScreen('topic')}
+              onComplete={() => goToScreen('recording')}
+            />
+          )}
 
-              {currentScreen === 'recording' && (
-                <RecordingScreen
-                  topic={selectedTopic}
-                  speakTime={speakTime}
-                  prepNotes={prepNotes}
-                  onBack={() => goToScreen('topic')}
-                  onComplete={(result) => {
-                    setRecordingResult(result);
-                    goToScreen('feedback');
-                  }}
-                />
-              )}
+          {currentScreen === 'recording' && (
+            <RecordingScreen
+              topic={selectedTopic}
+              speakTime={speakTime}
+              prepNotes={prepNotes}
+              onBack={() => goToScreen('topic')}
+              onComplete={(result) => {
+                setRecordingResult(result);
+                goToScreen('feedback');
+              }}
+            />
+          )}
 
-              {currentScreen === 'feedback' && (
-                <FeedbackScreen
-                  recordingResult={recordingResult}
-                  topic={selectedTopic}
-                  topicCategory={topicMeta?.category}
-                  prepTime={prepTime}
-                  speakTime={speakTime}
-                  authToken={authToken}
-                  onOpenAuth={openAuth}
-                  onRetrySameTopic={() => {
-                    setRecordingResult(null);
-                    goToScreen('prep');
-                  }}
-                  onNewTopic={() => {
-                    setRecordingResult(null);
-                    goToScreen('topic');
-                  }}
-                />
-              )}
+          {currentScreen === 'feedback' && (
+            <FeedbackScreen
+              recordingResult={recordingResult}
+              topic={selectedTopic}
+              topicCategory={topicMeta?.category}
+              prepTime={prepTime}
+              speakTime={speakTime}
+              authToken={authToken}
+              onOpenAuth={openAuth}
+              onRetrySameTopic={() => {
+                setRecordingResult(null);
+                goToScreen('prep');
+              }}
+              onNewTopic={() => {
+                setRecordingResult(null);
+                goToScreen('topic');
+              }}
+            />
+          )}
 
-              {currentScreen === 'history' && (
-                <HistoryScreen
-                  authToken={authToken}
-                  onStartPractice={() => goToScreen('topic')}
-                />
-              )}
-            </div>
-          </div>
+          {currentScreen === 'history' && (
+            <HistoryScreen
+              authToken={authToken}
+              onStartPractice={() => goToScreen('topic')}
+            />
+          )}
         </main>
       )}
 

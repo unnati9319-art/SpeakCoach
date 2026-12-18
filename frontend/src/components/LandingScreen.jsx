@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Mic, History, LogIn, UserPlus } from 'lucide-react';
+import { ArrowRight, History, Mic } from 'lucide-react';
 import BrandMark from './BrandMark';
 
 export default function LandingScreen({
@@ -16,140 +16,117 @@ export default function LandingScreen({
   };
 
   return (
-    <section className="relative flex-grow flex flex-col items-center justify-center overflow-hidden px-4 py-12 sm:py-16">
-      {/* Raycast-style opening diagonal volumetric beams */}
+    <section className="relative flex-grow flex flex-col items-center justify-center overflow-hidden px-4 py-16">
+      {/* Same opening light-ray sweep effect, tuned to crisp light Family canvas */}
       <div className="pointer-events-none absolute inset-0 flex justify-center overflow-hidden">
         <div className="relative w-full h-full">
-          <div className="absolute -top-24 inset-x-0 h-[540px] ray-hero-beams animate-ray-sweep" />
-          <div className="absolute -top-16 inset-x-0 h-[580px] ray-hero-streaks animate-ray-sweep-delayed" />
-          <div
-            className="absolute inset-0 animate-ray-breathe"
-            style={{
-              background:
-                'radial-gradient(42% 36% at 50% 18%, rgba(255, 99, 99, 0.22) 0%, transparent 100%)',
-            }}
-          />
-          {/* Smooth edge fade into obsidian #07080a */}
+          <div className="absolute -top-24 inset-x-0 h-[540px] family-hero-beams animate-ray-sweep" />
+          <div className="absolute -top-16 inset-x-0 h-[580px] family-hero-streaks animate-ray-sweep-delayed" />
           <div
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(to bottom, rgba(7,8,10,0.06) 0%, rgba(7,8,10,0.22) 70%, #07080a 100%), linear-gradient(to right, #07080a 0%, transparent 18%, transparent 82%, #07080a 100%)',
+                'linear-gradient(to bottom, rgba(255,255,255,0) 55%, #ffffff 100%)',
             }}
           />
         </div>
       </div>
 
-      {/* Hero Center Content */}
-      <div className="relative z-10 w-full max-w-2xl mx-auto flex flex-col items-center text-center">
-        {/* Pop-up Emblem + Brand Headline */}
+      {/* Minimal Centered Hero */}
+      <div className="relative z-10 w-full max-w-xl mx-auto flex flex-col items-center text-center">
+        {/* Pop-up Mark + SpeakCoach */}
         <div className="animate-hero-title-pop flex flex-col items-center">
-          <div className="mb-6 relative">
-            <div className="absolute inset-0 bg-primary-500/35 blur-2xl rounded-full scale-125" />
-            <div className="relative p-3.5 rounded-2xl bg-dark-700/90 border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_12px_32px_rgba(0,0,0,0.65)]">
-              <BrandMark className="w-10 h-10" />
-            </div>
+          <div className="mb-6">
+            <BrandMark className="w-12 h-12 shadow-[0_10px_28px_rgba(24,24,27,0.16)] rounded-[14px]" />
           </div>
 
-          <h1 className="text-5xl sm:text-7xl font-semibold tracking-[-0.03em] text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-raygrey-100 drop-shadow-[0_4px_24px_rgba(0,0,0,0.5)] leading-[1.02]">
+          <h1 className="font-display text-5xl sm:text-7xl font-bold tracking-[-0.035em] text-ink-900 leading-[1.02]">
             SpeakCoach
           </h1>
         </div>
 
         {/* Staggered Tagline */}
-        <div className="animate-hero-tagline mt-5 space-y-2.5 max-w-lg">
-          <p className="text-xl sm:text-2xl font-medium text-white tracking-[-0.01em]">
+        <div className="animate-hero-tagline mt-4 space-y-2 max-w-md">
+          <p className="text-xl sm:text-2xl font-medium text-ink-700 tracking-[-0.01em]">
             Fluency starts with a conversation.
-          </p>
-          <p className="text-sm sm:text-base text-raygrey-200 leading-relaxed">
-            Practice impromptu speaking under a real timer and get exact pause, filler-word, and clarity coaching.
           </p>
         </div>
 
-        {/* Staggered Controls */}
-        <div className="animate-hero-controls mt-9 w-full max-w-md space-y-4">
+        {/* Staggered Minimal Controls with Springy Animated Buttons */}
+        <div className="animate-hero-controls mt-9 w-full max-w-md space-y-5">
           {authUser ? (
-            <div className="space-y-3">
-              <div className="ray-card rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-                <div className="text-left">
-                  <p className="text-xs font-mono text-mint-400">Signed in</p>
-                  <p className="text-sm font-medium text-white truncate max-w-[210px]">
-                    {userName || authUser.email}
-                  </p>
-                </div>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={onNext}
+                className="btn-dark px-7 py-3.5 text-sm sm:text-base inline-flex items-center gap-2 group"
+              >
+                <span>Continue as {userName || 'Speaker'}</span>
+                <ArrowRight
+                  size={16}
+                  className="transition-transform duration-200 group-hover:translate-x-0.5"
+                />
+              </button>
 
-                <div className="flex items-center gap-2 w-full sm:w-auto">
-                  <button
-                    type="button"
-                    onClick={onOpenHistory}
-                    className="ray-card rounded-xl px-3.5 py-2.5 text-xs font-medium text-raygrey-100 hover:text-white inline-flex items-center justify-center gap-1.5 flex-1 sm:flex-initial"
-                  >
-                    <History size={14} className="text-secondary-500" />
-                    <span>History</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onNext}
-                    className="ray-btn-light rounded-xl px-5 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-1.5 flex-1 sm:flex-initial"
-                  >
-                    <span>Start Practice</span>
-                    <ArrowRight size={15} />
-                  </button>
-                </div>
-              </div>
+              <button
+                type="button"
+                onClick={onOpenHistory}
+                className="btn-soft px-6 py-3.5 text-sm sm:text-base inline-flex items-center gap-2"
+              >
+                <History size={16} className="text-ink-700" />
+                <span>History</span>
+              </button>
             </div>
           ) : (
             <>
-              <form onSubmit={handleSubmit} className="space-y-3">
-                <div className="ray-card rounded-2xl p-1.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 focus-within:border-primary-500/50 transition-colors shadow-[0_18px_40px_rgba(0,0,0,0.55)]">
-                  <div className="flex items-center flex-grow px-3">
-                    <Mic size={16} className="text-primary-500 shrink-0 mr-2.5" />
-                    <input
-                      id="name"
-                      type="text"
-                      value={userName}
-                      onChange={(e) => setUserName(e.target.value)}
-                      className="w-full py-2.5 bg-transparent text-white placeholder-raygrey-300 outline-none text-sm sm:text-base"
-                      placeholder="Guest name to start..."
-                      autoFocus
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={!userName.trim()}
-                    className="ray-btn-light rounded-xl px-5 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-55 disabled:cursor-not-allowed"
-                  >
-                    <span>Start as Guest</span>
-                    <ArrowRight size={15} />
-                  </button>
+              <form
+                onSubmit={handleSubmit}
+                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 bg-surface-100 p-1.5 rounded-full transition-shadow focus-within:ring-2 focus-within:ring-ink-900/10 focus-within:bg-white focus-within:shadow-[0_12px_36px_rgba(24,24,27,0.08)]"
+              >
+                <div className="flex items-center flex-grow px-4">
+                  <Mic size={16} className="text-ink-400 shrink-0 mr-2.5" />
+                  <input
+                    id="name"
+                    type="text"
+                    value={userName}
+                    onChange={(e) => setUserName(e.target.value)}
+                    className="w-full py-2.5 bg-transparent text-ink-900 placeholder-ink-400 outline-none text-sm sm:text-base font-medium"
+                    placeholder="What's your name?"
+                    autoFocus
+                  />
                 </div>
+
+                <button
+                  type="submit"
+                  disabled={!userName.trim()}
+                  className="btn-dark px-6 py-3 text-sm inline-flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed group"
+                >
+                  <span>Start Practice</span>
+                  <ArrowRight
+                    size={15}
+                    className="transition-transform duration-200 group-hover:translate-x-0.5"
+                  />
+                </button>
               </form>
 
-              <div className="flex items-center justify-center gap-2.5 pt-1">
+              <div className="flex items-center justify-center gap-3">
                 <button
                   type="button"
                   onClick={() => onOpenAuth('signup')}
-                  className="ray-card px-4 py-2 rounded-xl text-xs font-medium text-white hover:border-primary-500/45 transition inline-flex items-center gap-1.5"
+                  className="btn-soft px-5 py-2.5 text-xs sm:text-sm"
                 >
-                  <UserPlus size={13} className="text-primary-400" />
-                  <span>Create Account</span>
+                  Create Account
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenAuth('login')}
-                  className="ray-card px-4 py-2 rounded-xl text-xs font-medium text-raygrey-100 hover:text-white hover:border-white/20 transition inline-flex items-center gap-1.5"
+                  className="btn-soft px-5 py-2.5 text-xs sm:text-sm text-ink-700"
                 >
-                  <LogIn size={13} className="text-secondary-500" />
-                  <span>Log In</span>
+                  Log In
                 </button>
               </div>
             </>
           )}
-
-          <p className="font-mono text-[11px] sm:text-xs text-raygrey-300 tracking-wide">
-            AI Topics &nbsp;·&nbsp; Real Audio Capture &nbsp;·&nbsp; Saved Progress
-          </p>
         </div>
       </div>
     </section>

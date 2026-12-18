@@ -4,11 +4,8 @@ import {
   Trash2,
   ChevronDown,
   ChevronUp,
-  Gauge,
   AlertCircle,
-  Sparkles,
   Calendar,
-  Award,
 } from 'lucide-react';
 import { apiUrl } from '../config/api';
 
@@ -87,8 +84,8 @@ export default function HistoryScreen({ authToken, onStartPractice }) {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center flex-grow space-y-4 animate-fade-in-up">
-        <div className="w-12 h-12 rounded-full border-4 border-dark-600 border-t-primary-500 animate-spin" />
-        <p className="text-sm font-mono text-raygrey-200">Loading your practice history...</p>
+        <div className="w-10 h-10 rounded-full border-[3px] border-surface-200 border-t-ink-900 animate-spin" />
+        <p className="text-sm text-ink-500">Loading your history...</p>
       </div>
     );
   }
@@ -96,15 +93,11 @@ export default function HistoryScreen({ authToken, onStartPractice }) {
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center flex-grow text-center space-y-4 animate-fade-in-up">
-        <div className="bg-primary-500/10 border border-primary-500/35 text-primary-200 p-5 rounded-xl max-w-md text-sm">
-          <AlertCircle className="mx-auto mb-2 text-primary-500" size={26} />
+        <div className="bg-coral-100 text-coral-500 p-5 rounded-3xl max-w-md text-sm font-medium">
+          <AlertCircle className="mx-auto mb-2" size={24} />
           {error}
         </div>
-        <button
-          type="button"
-          onClick={fetchHistory}
-          className="ray-btn-light px-5 py-2.5 rounded-xl text-sm font-semibold"
-        >
+        <button type="button" onClick={fetchHistory} className="btn-dark px-6 py-2.5 text-sm">
           Retry
         </button>
       </div>
@@ -112,69 +105,58 @@ export default function HistoryScreen({ authToken, onStartPractice }) {
   }
 
   return (
-    <div className="flex flex-col h-full animate-fade-in-up space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="max-w-4xl w-full mx-auto flex flex-col animate-fade-in-up space-y-8 pb-14">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-semibold text-white tracking-[-0.02em]">
-            Progress &amp; History
-          </h2>
-          <p className="text-xs sm:text-sm text-raygrey-200 mt-0.5">
-            Track your speaking speed, fillers, pauses, and clarity over time.
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-ink-900 tracking-[-0.03em]">
+            Your Progress
+          </h1>
+          <p className="text-sm text-ink-500 mt-1">
+            Past recordings, metrics, and coached improvements.
           </p>
         </div>
 
         <button
           type="button"
           onClick={onStartPractice}
-          className="ray-btn-light rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 self-start sm:self-auto"
+          className="btn-dark px-5 py-2.5 text-sm inline-flex items-center gap-1.5 self-start sm:self-auto"
         >
           <span>New Practice</span>
           <ArrowRight size={14} />
         </button>
       </div>
 
-      {/* Summary Stats */}
+      {/* Open Inline Averages */}
       {summary && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="ray-card rounded-xl p-4">
-            <div className="flex items-center gap-1.5 text-xs text-raygrey-200 mb-1">
-              <Award size={13} className="text-primary-400" />
-              <span>Sessions</span>
-            </div>
-            <div className="text-2xl font-mono font-bold text-white">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 py-5 border-y border-black/[0.06]">
+          <div>
+            <div className="text-xs font-medium text-ink-500">Sessions</div>
+            <div className="font-display text-3xl font-bold text-ink-900 mt-1">
               {summary.totalSessions}
             </div>
           </div>
 
-          <div className="ray-card rounded-xl p-4">
-            <div className="flex items-center gap-1.5 text-xs text-raygrey-200 mb-1">
-              <Sparkles size={13} className="text-mint-400" />
-              <span>Avg Scores</span>
-            </div>
-            <div className="text-lg font-mono font-bold text-white">
-              {summary.avgFluencyScore} <span className="text-xs text-raygrey-300 font-normal">flu</span> ·{' '}
-              {summary.avgClarityScore} <span className="text-xs text-raygrey-300 font-normal">clr</span>
+          <div>
+            <div className="text-xs font-medium text-ink-500">Avg Scores</div>
+            <div className="font-display text-3xl font-bold text-ink-900 mt-1">
+              {summary.avgFluencyScore}{' '}
+              <span className="text-sm font-normal text-ink-400">/</span>{' '}
+              <span className="text-mint-500">{summary.avgClarityScore}</span>
             </div>
           </div>
 
-          <div className="ray-card rounded-xl p-4">
-            <div className="flex items-center gap-1.5 text-xs text-raygrey-200 mb-1">
-              <Gauge size={13} className="text-secondary-500" />
-              <span>Avg Pace</span>
-            </div>
-            <div className="text-2xl font-mono font-bold text-white">
-              {summary.avgWpm} <span className="text-xs text-raygrey-300 font-normal">WPM</span>
+          <div>
+            <div className="text-xs font-medium text-ink-500">Avg Pace</div>
+            <div className="font-display text-3xl font-bold text-ink-900 mt-1">
+              {summary.avgWpm} <span className="text-sm font-normal text-ink-400">WPM</span>
             </div>
           </div>
 
-          <div className="ray-card rounded-xl p-4">
-            <div className="flex items-center gap-1.5 text-xs text-raygrey-200 mb-1">
-              <AlertCircle size={13} className="text-primary-500" />
-              <span>Avg Fillers</span>
-            </div>
-            <div className="text-2xl font-mono font-bold text-white">
+          <div>
+            <div className="text-xs font-medium text-ink-500">Avg Fillers</div>
+            <div className="font-display text-3xl font-bold text-coral-500 mt-1">
               {summary.avgFillersPerMin}
-              <span className="text-xs text-raygrey-300 font-normal">/min</span>
+              <span className="text-sm font-normal text-ink-400">/min</span>
             </div>
           </div>
         </div>
@@ -182,26 +164,26 @@ export default function HistoryScreen({ authToken, onStartPractice }) {
 
       {/* Sessions List */}
       {sessions.length === 0 ? (
-        <div className="flex-grow flex flex-col items-center justify-center text-center ray-card rounded-2xl p-8 space-y-3">
-          <p className="text-white font-medium">No saved sessions yet</p>
-          <p className="text-xs sm:text-sm text-raygrey-200 max-w-sm">
-            Complete your first practice speech and your metrics, transcript, and AI coaching will appear here automatically.
+        <div className="soft-panel rounded-3xl p-10 text-center space-y-3">
+          <p className="text-ink-900 font-semibold text-base">No saved sessions yet</p>
+          <p className="text-sm text-ink-500 max-w-md mx-auto">
+            Record your first speech and your scores, pace, and coaching notes will appear here.
           </p>
           <button
             type="button"
             onClick={onStartPractice}
-            className="ray-btn-light rounded-xl px-5 py-2.5 text-sm font-semibold mt-2"
+            className="btn-dark px-6 py-3 text-sm mt-2"
           >
             Start First Speech
           </button>
         </div>
       ) : (
-        <div className="space-y-3 overflow-y-auto custom-scrollbar pr-1 max-h-[340px]">
+        <div className="divide-y divide-black/[0.06]">
           {sessions.map((item) => {
             const isExpanded = expandedId === item.id;
             const fb = item.feedback || {};
             return (
-              <div key={item.id} className="ray-card rounded-xl overflow-hidden">
+              <div key={item.id} className="py-1">
                 <div
                   role="button"
                   tabIndex={0}
@@ -212,26 +194,30 @@ export default function HistoryScreen({ authToken, onStartPractice }) {
                       setExpandedId(isExpanded ? null : item.id);
                     }
                   }}
-                  className="p-4 flex items-start justify-between gap-3 cursor-pointer hover:bg-white/[0.02] transition-colors"
+                  className="p-4 rounded-2xl flex items-start justify-between gap-4 cursor-pointer hover:bg-surface-100 transition-colors"
                 >
                   <div className="space-y-1.5 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-                      <span className="px-2 py-0.5 rounded bg-primary-500/15 text-primary-400 border border-primary-500/30">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="px-2.5 py-0.5 rounded-full bg-surface-200 text-ink-700 font-medium">
                         {item.category || 'Impromptu'}
                       </span>
-                      <span className="text-raygrey-300 flex items-center gap-1">
+                      <span className="text-ink-400 flex items-center gap-1">
                         <Calendar size={11} />
                         {formatDate(item.created_at)}
                       </span>
                     </div>
-                    <p className="text-sm sm:text-base font-medium text-white truncate">
+                    <p className="text-sm sm:text-base font-semibold text-ink-900 truncate">
                       {item.topic}
                     </p>
-                    <div className="flex flex-wrap gap-3 text-xs font-mono text-raygrey-200">
-                      <span>Fluency: {item.fluency_score}/10</span>
-                      <span>Clarity: {item.clarity_score}/10</span>
+                    <div className="flex flex-wrap gap-3 text-xs font-mono text-ink-500">
+                      <span>Fluency {item.fluency_score}/10</span>
+                      <span>·</span>
+                      <span>Clarity {item.clarity_score}/10</span>
+                      <span>·</span>
                       <span>{item.wpm} WPM</span>
+                      <span>·</span>
                       <span>{item.pause_count} pauses</span>
+                      <span>·</span>
                       <span>{item.filler_count} fillers</span>
                     </div>
                   </div>
@@ -240,45 +226,45 @@ export default function HistoryScreen({ authToken, onStartPractice }) {
                     <button
                       type="button"
                       onClick={(e) => handleDelete(e, item.id)}
-                      className="p-1.5 rounded-lg text-raygrey-300 hover:text-primary-400 hover:bg-primary-500/10 transition-colors"
+                      className="p-2 rounded-full text-ink-400 hover:text-coral-500 hover:bg-coral-100 transition-colors"
                       aria-label="Delete session"
                     >
                       <Trash2 size={14} />
                     </button>
-                    <span className="text-raygrey-300">
+                    <span className="text-ink-400 p-1">
                       {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                     </span>
                   </div>
                 </div>
 
                 {isExpanded && (
-                  <div className="px-4 pb-4 pt-3 border-t border-dark-border space-y-3 text-xs sm:text-sm">
+                  <div className="mx-4 mb-4 p-5 rounded-2xl soft-panel space-y-3 text-sm">
                     {fb.clarity_comment && (
                       <div>
-                        <span className="font-mono text-[11px] uppercase tracking-wider text-secondary-500 block mb-1">
+                        <span className="text-xs font-semibold text-ink-500 block mb-0.5">
                           Clarity
                         </span>
-                        <p className="text-raygrey-100 leading-relaxed">{fb.clarity_comment}</p>
+                        <p className="text-ink-700 leading-relaxed">{fb.clarity_comment}</p>
                       </div>
                     )}
 
                     {fb.improved_rewrite && (
-                      <div className="p-3 rounded-lg bg-primary-500/10 border border-primary-500/25">
-                        <span className="font-mono text-[11px] uppercase tracking-wider text-primary-400 block mb-1">
+                      <div className="p-4 rounded-2xl bg-sky-100/70">
+                        <span className="text-xs font-semibold text-sky-500 block mb-1">
                           Stronger Version
                         </span>
-                        <p className="text-raygrey-50 italic leading-relaxed">
-                          "{fb.improved_rewrite}"
+                        <p className="text-ink-900 font-medium leading-relaxed">
+                          “{fb.improved_rewrite}”
                         </p>
                       </div>
                     )}
 
                     {item.transcript && (
                       <div>
-                        <span className="font-mono text-[11px] uppercase tracking-wider text-raygrey-300 block mb-1">
+                        <span className="text-xs font-semibold text-ink-500 block mb-0.5">
                           Transcript ({item.word_count} words)
                         </span>
-                        <p className="text-raygrey-200 leading-relaxed whitespace-pre-wrap">
+                        <p className="text-ink-700 leading-relaxed whitespace-pre-wrap">
                           {item.transcript}
                         </p>
                       </div>
