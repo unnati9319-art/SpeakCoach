@@ -7,44 +7,95 @@
     color-scheme: light;
   }
 
+  html.dark {
+    color-scheme: dark;
+  }
+
   body {
-    @apply antialiased min-h-screen flex flex-col font-sans overflow-x-hidden;
-    color: #18181b;
-    background-color: #ffffff;
+    @apply antialiased min-h-screen flex flex-col font-sans overflow-x-hidden transition-colors duration-300;
+    color: #18121E;
+    background-color: #F8F4F9;
+  }
+
+  html.dark body {
+    color: #F8F4F9;
+    background-color: #18121E;
   }
 }
 
-/* Luminous warm light-ray sweep on pure white canvas */
+/* Balanced Sunset Gold & Magenta prism beams (restrained 10% / 5% accent glow) */
 .family-hero-beams {
   background:
     conic-gradient(
-      from 206deg at 52% -8%,
+      from 202deg at 50% -10%,
       transparent 0deg,
-      rgba(56, 189, 248, 0.16) 12deg,
-      transparent 24deg,
-      rgba(255, 90, 54, 0.14) 40deg,
-      transparent 54deg,
-      rgba(251, 191, 36, 0.14) 68deg,
-      transparent 82deg
+      rgba(232, 63, 111, 0.24) 16deg,
+      transparent 34deg,
+      rgba(255, 191, 0, 0.22) 52deg,
+      transparent 70deg,
+      rgba(232, 63, 111, 0.16) 86deg,
+      transparent 104deg
     ),
-    radial-gradient(50% 44% at 50% 4%, rgba(56, 189, 248, 0.14) 0%, rgba(255, 90, 54, 0.08) 45%, transparent 80%);
-  filter: blur(22px);
+    radial-gradient(48% 50% at 22% 22%, rgba(232, 63, 111, 0.18) 0%, transparent 74%),
+    radial-gradient(50% 52% at 78% 20%, rgba(255, 191, 0, 0.18) 0%, transparent 74%);
+  filter: blur(22px) saturate(1.1);
+}
+
+html.dark .family-hero-beams {
+  background:
+    conic-gradient(
+      from 204deg at 52% -8%,
+      transparent 0deg,
+      rgba(232, 63, 111, 0.24) 14deg,
+      transparent 30deg,
+      rgba(255, 191, 0, 0.16) 46deg,
+      transparent 64deg,
+      rgba(232, 63, 111, 0.14) 78deg,
+      transparent 94deg
+    ),
+    radial-gradient(52% 46% at 50% 6%, rgba(232, 63, 111, 0.20) 0%, rgba(255, 191, 0, 0.12) 48%, transparent 82%);
+  filter: blur(26px);
 }
 
 .family-hero-streaks {
   background-image:
-    linear-gradient(122deg, transparent 20%, rgba(56, 189, 248, 0.14) 24.5%, rgba(255, 255, 255, 0.7) 25.5%, transparent 29%),
-    linear-gradient(122deg, transparent 44%, rgba(255, 90, 54, 0.14) 48%, rgba(255, 255, 255, 0.7) 49%, transparent 53%),
-    linear-gradient(122deg, transparent 65%, rgba(22, 199, 117, 0.12) 69%, transparent 73%);
+    linear-gradient(122deg, transparent 16%, rgba(232, 63, 111, 0.22) 22%, rgba(248, 244, 249, 0.65) 23.5%, transparent 29%),
+    linear-gradient(122deg, transparent 42%, rgba(255, 191, 0, 0.22) 48%, rgba(248, 244, 249, 0.65) 49.5%, transparent 55%),
+    linear-gradient(122deg, transparent 66%, rgba(232, 63, 111, 0.16) 71%, transparent 77%);
+  mask-image: radial-gradient(90% 82% at 50% 22%, #000 32%, transparent 94%);
+  -webkit-mask-image: radial-gradient(90% 82% at 50% 22%, #000 32%, transparent 94%);
+}
+
+html.dark .family-hero-streaks {
+  background-image:
+    linear-gradient(122deg, transparent 20%, rgba(232, 63, 111, 0.18) 24.5%, rgba(248, 244, 249, 0.08) 25.5%, transparent 29%),
+    linear-gradient(122deg, transparent 46%, rgba(255, 191, 0, 0.16) 50%, rgba(248, 244, 249, 0.08) 51%, transparent 55%),
+    linear-gradient(122deg, transparent 68%, rgba(232, 63, 111, 0.12) 72%, transparent 77%);
   mask-image: radial-gradient(75% 65% at 50% 10%, #000 10%, transparent 85%);
   -webkit-mask-image: radial-gradient(75% 65% at 50% 10%, #000 10%, transparent 85%);
 }
 
-/* Tactile springy Family-style pill buttons */
+/* Unified Sunset Gold & Magenta ambient backdrop across pages */
+.family-stage-aura {
+  background:
+    radial-gradient(48% 48% at 15% 18%, rgba(232, 63, 111, 0.15) 0%, transparent 74%),
+    radial-gradient(46% 48% at 86% 20%, rgba(255, 191, 0, 0.15) 0%, transparent 74%),
+    radial-gradient(54% 46% at 50% 92%, rgba(232, 63, 111, 0.09) 0%, rgba(255, 191, 0, 0.08) 48%, transparent 80%);
+}
+
+html.dark .family-stage-aura {
+  background:
+    radial-gradient(48% 48% at 16% 16%, rgba(232, 63, 111, 0.14) 0%, transparent 72%),
+    radial-gradient(46% 48% at 85% 20%, rgba(255, 191, 0, 0.10) 0%, transparent 72%),
+    radial-gradient(54% 46% at 50% 92%, rgba(232, 63, 111, 0.09) 0%, rgba(255, 191, 0, 0.06) 46%, transparent 78%);
+}
+
+/* Tactile springy pill buttons */
 .btn-spring {
   transition:
     transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
     background-color 180ms ease,
+    border-color 180ms ease,
     box-shadow 220ms ease,
     opacity 180ms ease;
 }
@@ -57,35 +108,95 @@
   transform: translateY(0px) scale(0.96);
 }
 
+/* Primary CTA Button: Hot Magenta #E83F6F with Warm Pearl #F8F4F9 text */
 .btn-dark {
-  @apply btn-spring rounded-full font-semibold text-white;
-  background: #18181b;
-  box-shadow: 0 8px 20px rgba(24, 24, 27, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  @apply btn-spring rounded-full font-semibold;
+  color: #F8F4F9;
+  background: #E83F6F;
+  box-shadow: 0 8px 24px rgba(232, 63, 111, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .btn-dark:hover:not(:disabled) {
-  background: #27272a;
-  box-shadow: 0 12px 26px rgba(24, 24, 27, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  background: #F15B84;
+  box-shadow: 0 12px 30px rgba(232, 63, 111, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
+/* Secondary / Neutral Pill Button: Warm Pearl in Light, Muted Eggplant #261C2E in Dark */
 .btn-soft {
   @apply btn-spring rounded-full font-semibold;
-  color: #18181b;
-  background: #f3f3f6;
+  color: #18121E;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(24, 18, 30, 0.08);
+  box-shadow: 0 4px 14px rgba(24, 18, 30, 0.04);
 }
 
 .btn-soft:hover:not(:disabled) {
-  background: #e9e9ee;
+  background: #ffffff;
+  border-color: rgba(232, 63, 111, 0.25);
 }
 
-/* Soft tonal surface (no harsh borders) */
+html.dark .btn-soft {
+  color: #F8F4F9;
+  background: #261C2E;
+  border: 1px solid rgba(248, 244, 249, 0.10);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+html.dark .btn-soft:hover:not(:disabled) {
+  background: #32253C;
+  border-color: rgba(232, 63, 111, 0.30);
+}
+
+/* Highlighted animated pill button for Browse All Topics */
+.btn-browse-glow {
+  @apply btn-spring rounded-full font-semibold relative overflow-hidden;
+  color: #18121E;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, #FCE7EE 55%, #FFF6D6 100%);
+  border: 1px solid rgba(232, 63, 111, 0.32);
+  box-shadow: 0 8px 22px rgba(232, 63, 111, 0.14);
+  animation: browseFloat 3.4s ease-in-out infinite;
+}
+
+.btn-browse-glow:hover:not(:disabled) {
+  border-color: rgba(232, 63, 111, 0.55);
+  box-shadow: 0 12px 28px rgba(232, 63, 111, 0.24);
+}
+
+html.dark .btn-browse-glow {
+  color: #F8F4F9;
+  background: linear-gradient(135deg, rgba(38, 28, 46, 0.92) 0%, rgba(232, 63, 111, 0.18) 58%, rgba(255, 191, 0, 0.14) 100%);
+  border: 1px solid rgba(232, 63, 111, 0.42);
+  box-shadow: 0 8px 26px rgba(232, 63, 111, 0.18);
+}
+
+@keyframes browseFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+/* Translucent Muted Eggplant (Dark) / Warm Pearl Glass (Light) card surface */
 .soft-panel {
-  background: #f7f7f9;
+  background: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(24, 18, 30, 0.06);
+  box-shadow: 0 10px 32px rgba(24, 18, 30, 0.05);
+}
+
+html.dark .soft-panel {
+  background: rgba(38, 28, 46, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(248, 244, 249, 0.09);
+  box-shadow: 0 14px 38px rgba(10, 6, 14, 0.45);
 }
 
 /* Clean custom scrollbar */
 .custom-scrollbar {
-  scrollbar-color: rgba(24, 24, 27, 0.15) transparent;
+  scrollbar-color: rgba(232, 63, 111, 0.25) transparent;
+}
+html.dark .custom-scrollbar {
+  scrollbar-color: rgba(248, 244, 249, 0.20) transparent;
 }
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
@@ -94,9 +205,12 @@
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(24, 24, 27, 0.14);
+  background: rgba(24, 18, 30, 0.18);
   border-radius: 9999px;
 }
+html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(248, 244, 249, 0.20);
+}
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(24, 24, 27, 0.28);
+  background: rgba(232, 63, 111, 0.40);
 }

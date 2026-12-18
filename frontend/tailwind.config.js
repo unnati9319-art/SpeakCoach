@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -7,39 +8,52 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: '#ffffff',
+        canvas: '#F8F4F9',
+        plum: '#18121E',
+        eggplant: '#261C2E',
+        pearl: '#F8F4F9',
         surface: {
-          50: '#fafafa',
-          100: '#f5f5f7',
-          200: '#ededf0',
-          300: '#e2e2e7',
+          50: '#FAF7FC',
+          100: '#F1EAF5',
+          200: '#E5DCEB',
+          300: '#D4C7DD',
         },
         ink: {
-          900: '#18181b',
-          700: '#3f3f46',
-          500: '#71717a',
-          400: '#a1a1aa',
+          900: '#18121E',
+          700: '#3B2E46',
+          500: '#6D5E79',
+          400: '#9B8CA8',
         },
-        // Friendly Family-inspired accent palette
+        // Sunset Gold & Magenta palette
+        magenta: {
+          500: '#E83F6F',
+          400: '#F15B84',
+          100: '#FCE7EE',
+        },
+        gold: {
+          500: '#FFBF00',
+          400: '#FFD038',
+          100: '#FFF6D6',
+        },
         coral: {
-          500: '#ff5a36',
-          400: '#ff7a59',
-          100: '#fff1ed',
+          500: '#E83F6F',
+          400: '#F15B84',
+          100: '#FCE7EE',
         },
         sky: {
-          500: '#1da1f2',
-          400: '#38bdf8',
-          100: '#eef8ff',
+          500: '#FFBF00',
+          400: '#FFD038',
+          100: '#FFF6D6',
         },
         mint: {
-          500: '#16c775',
-          400: '#22d984',
-          100: '#ecfdf3',
+          500: '#E83F6F',
+          400: '#FFBF00',
+          100: '#FCE7EE',
         },
         sunny: {
-          500: '#f59e0b',
-          400: '#fbbf24',
-          100: '#fffbeb',
+          500: '#FFBF00',
+          400: '#FFD038',
+          100: '#FFF6D6',
         },
       },
       fontFamily: {
@@ -81,7 +95,7 @@ export default {
         raySweep: {
           '0%': { opacity: '0', transform: 'translate3d(-5%, -8%, 0) scale(0.88)' },
           '60%': { opacity: '1' },
-          '100%': { opacity: '0.9', transform: 'translate3d(0, 0, 0) scale(1)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0) scale(1)' },
         },
       },
     },

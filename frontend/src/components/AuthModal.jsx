@@ -183,28 +183,29 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-900/30 backdrop-blur-sm animate-fade-in-up"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#18121E]/50 dark:bg-[#0D0910]/80 backdrop-blur-sm animate-fade-in-up"
       role="dialog"
       aria-modal="true"
       aria-label={mode === 'signup' ? 'Create account' : 'Log in'}
     >
-      <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 relative shadow-[0_24px_80px_rgba(24,24,27,0.18)]">
+      <div className="w-full max-w-md bg-[#F8F4F9] dark:bg-[#261C2E] border border-[#18121E]/10 dark:border-[#F8F4F9]/12 rounded-3xl p-6 sm:p-8 relative shadow-[0_24px_80px_rgba(24,18,30,0.3)]">
         <button
           type="button"
           onClick={onClose}
-          className="btn-spring absolute top-5 right-5 text-ink-400 hover:text-ink-900 p-2 rounded-full hover:bg-surface-100"
+          className="btn-spring absolute top-5 right-5 text-ink-400 dark:text-zinc-500 hover:text-ink-900 dark:hover:text-white p-2 rounded-full hover:bg-surface-100 dark:hover:bg-white/10"
           aria-label="Close dialog"
         >
           <X size={18} />
         </button>
 
-        {/* Pill Tabs */}
-        <div className="inline-flex items-center gap-1 bg-surface-100 p-1 rounded-full mb-5">
+        <div className="inline-flex items-center gap-1 bg-white/80 dark:bg-[#18121E]/75 p-1 rounded-full mb-5">
           <button
             type="button"
             onClick={() => switchMode('signup')}
             className={`btn-spring px-4 py-1.5 rounded-full text-xs font-semibold ${
-              mode === 'signup' ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900'
+              mode === 'signup'
+                ? 'bg-[#E83F6F] text-[#F8F4F9] shadow-sm'
+                : 'text-[#6D5E79] dark:text-[#F8F4F9]/65 hover:text-[#18121E] dark:hover:text-[#F8F4F9]'
             }`}
           >
             Sign Up
@@ -213,30 +214,32 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
             type="button"
             onClick={() => switchMode('login')}
             className={`btn-spring px-4 py-1.5 rounded-full text-xs font-semibold ${
-              mode === 'login' ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900'
+              mode === 'login'
+                ? 'bg-[#E83F6F] text-[#F8F4F9] shadow-sm'
+                : 'text-[#6D5E79] dark:text-[#F8F4F9]/65 hover:text-[#18121E] dark:hover:text-[#F8F4F9]'
             }`}
           >
             Log In
           </button>
         </div>
 
-        <h2 className="font-display text-2xl font-bold text-ink-900 tracking-[-0.02em] mb-1">
+        <h2 className="font-display text-2xl font-bold text-[#18121E] dark:text-[#F8F4F9] tracking-[-0.02em] mb-1">
           {mode === 'signup' ? 'Create your account' : 'Welcome back'}
         </h2>
-        <p className="text-xs sm:text-sm text-ink-500 mb-5">
+        <p className="text-xs sm:text-sm text-[#6D5E79] dark:text-[#F8F4F9]/70 mb-5">
           {mode === 'signup'
             ? 'Save your recordings and track your speaking progress.'
             : 'Sign in to continue your practice history.'}
         </p>
 
         {!isSupabaseConfigured && (
-          <div className="mb-4 p-3 rounded-2xl bg-sky-100 text-ink-700 text-xs leading-relaxed">
+          <div className="mb-4 p-3 rounded-2xl bg-sky-100 dark:bg-sky-500/15 text-ink-700 dark:text-sky-200 text-xs leading-relaxed">
             Supabase keys are not configured yet. You can still practice as a guest.
           </div>
         )}
 
         {error && (
-          <div className="mb-4 p-3.5 rounded-2xl bg-coral-100 text-coral-500 text-xs space-y-2">
+          <div className="mb-4 p-3.5 rounded-2xl bg-coral-100 dark:bg-coral-500/15 text-coral-500 dark:text-coral-400 text-xs space-y-2">
             <div className="flex items-start gap-2">
               <AlertCircle size={15} className="shrink-0 mt-0.5" />
               <span className="font-medium">{error}</span>
@@ -247,7 +250,7 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
                   type="button"
                   onClick={handleResendConfirmation}
                   disabled={resending}
-                  className="text-ink-900 font-semibold underline disabled:opacity-50"
+                  className="text-ink-900 dark:text-white font-semibold underline disabled:opacity-50"
                 >
                   {resending ? 'Sending...' : 'Resend confirmation email'}
                 </button>
@@ -257,7 +260,7 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
         )}
 
         {notice && (
-          <div className="mb-4 p-3.5 rounded-2xl bg-mint-100 text-mint-500 text-xs flex items-start gap-2 font-medium">
+          <div className="mb-4 p-3.5 rounded-2xl bg-mint-100 dark:bg-mint-500/15 text-mint-500 dark:text-mint-400 text-xs flex items-start gap-2 font-medium">
             <CheckCircle2 size={15} className="shrink-0 mt-0.5" />
             <span>{notice}</span>
           </div>
@@ -291,72 +294,72 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
         </button>
 
         <div className="relative my-5 flex items-center">
-          <div className="flex-grow border-t border-black/[0.06]" />
-          <span className="mx-3 text-xs text-ink-400">or with email</span>
-          <div className="flex-grow border-t border-black/[0.06]" />
+          <div className="flex-grow border-t border-black/[0.06] dark:border-white/10" />
+          <span className="mx-3 text-xs text-ink-400 dark:text-zinc-500">or with email</span>
+          <div className="flex-grow border-t border-black/[0.06] dark:border-white/10" />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           {mode === 'signup' && (
             <div>
-              <label className="block text-xs font-medium text-ink-700 mb-1.5">
+              <label className="block text-xs font-medium text-ink-700 dark:text-zinc-300 mb-1.5">
                 Full Name
               </label>
-              <div className="bg-surface-100 rounded-2xl px-3.5 flex items-center focus-within:bg-white focus-within:ring-2 focus-within:ring-ink-900/10 transition-all">
-                <User size={15} className="text-ink-400 mr-2.5 shrink-0" />
+              <div className="bg-white/90 dark:bg-[#18121E]/75 border border-[#18121E]/[0.06] dark:border-[#F8F4F9]/10 rounded-2xl px-3.5 flex items-center focus-within:ring-2 focus-within:ring-[#E83F6F]/30 transition-all">
+                <User size={15} className="text-ink-400 dark:text-zinc-500 mr-2.5 shrink-0" />
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Unnati Sharma"
-                  className="w-full py-3 bg-transparent text-ink-900 placeholder-ink-400 outline-none text-sm"
+                  className="w-full py-3 bg-transparent text-ink-900 dark:text-white placeholder-ink-400 dark:placeholder-zinc-500 outline-none text-sm"
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-ink-700 mb-1.5">
+            <label className="block text-xs font-medium text-ink-700 dark:text-zinc-300 mb-1.5">
               Email Address
             </label>
-            <div className="bg-surface-100 rounded-2xl px-3.5 flex items-center focus-within:bg-white focus-within:ring-2 focus-within:ring-ink-900/10 transition-all">
-              <Mail size={15} className="text-ink-400 mr-2.5 shrink-0" />
+            <div className="bg-surface-100 dark:bg-[#1a1b20] rounded-2xl px-3.5 flex items-center focus-within:bg-white dark:focus-within:bg-[#22232a] focus-within:ring-2 focus-within:ring-ink-900/10 dark:focus-within:ring-white/15 transition-all">
+              <Mail size={15} className="text-ink-400 dark:text-zinc-500 mr-2.5 shrink-0" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full py-3 bg-transparent text-ink-900 placeholder-ink-400 outline-none text-sm"
+                className="w-full py-3 bg-transparent text-ink-900 dark:text-white placeholder-ink-400 dark:placeholder-zinc-500 outline-none text-sm"
               />
             </div>
           </div>
 
           {mode === 'signup' && (
             <div>
-              <label className="block text-xs font-medium text-ink-700 mb-1.5">
-                Phone Number <span className="text-ink-400 font-normal">(optional)</span>
+              <label className="block text-xs font-medium text-ink-700 dark:text-zinc-300 mb-1.5">
+                Phone Number <span className="text-ink-400 dark:text-zinc-500 font-normal">(optional)</span>
               </label>
-              <div className="bg-surface-100 rounded-2xl px-3.5 flex items-center focus-within:bg-white focus-within:ring-2 focus-within:ring-ink-900/10 transition-all">
-                <Phone size={15} className="text-ink-400 mr-2.5 shrink-0" />
+              <div className="bg-white/90 dark:bg-[#18121E]/75 border border-[#18121E]/[0.06] dark:border-[#F8F4F9]/10 rounded-2xl px-3.5 flex items-center focus-within:ring-2 focus-within:ring-[#E83F6F]/30 transition-all">
+                <Phone size={15} className="text-ink-400 dark:text-zinc-500 mr-2.5 shrink-0" />
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+91 98765 43210"
-                  className="w-full py-3 bg-transparent text-ink-900 placeholder-ink-400 outline-none text-sm"
+                  className="w-full py-3 bg-transparent text-ink-900 dark:text-white placeholder-ink-400 dark:placeholder-zinc-500 outline-none text-sm"
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-ink-700 mb-1.5">
+            <label className="block text-xs font-medium text-ink-700 dark:text-zinc-300 mb-1.5">
               Password
             </label>
-            <div className="bg-surface-100 rounded-2xl px-3.5 flex items-center focus-within:bg-white focus-within:ring-2 focus-within:ring-ink-900/10 transition-all">
-              <Lock size={15} className="text-ink-400 mr-2.5 shrink-0" />
+            <div className="bg-surface-100 dark:bg-[#1a1b20] rounded-2xl px-3.5 flex items-center focus-within:bg-white dark:focus-within:bg-[#22232a] focus-within:ring-2 focus-within:ring-ink-900/10 dark:focus-within:ring-white/15 transition-all">
+              <Lock size={15} className="text-ink-400 dark:text-zinc-500 mr-2.5 shrink-0" />
               <input
                 type={showPassword ? 'text' : 'password'}
                 required
@@ -364,12 +367,12 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 6 characters"
-                className="w-full py-3 bg-transparent text-ink-900 placeholder-ink-400 outline-none text-sm"
+                className="w-full py-3 bg-transparent text-ink-900 dark:text-white placeholder-ink-400 dark:placeholder-zinc-500 outline-none text-sm"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="ml-2 p-1 text-ink-400 hover:text-ink-900 transition-colors shrink-0"
+                className="ml-2 p-1 text-ink-400 dark:text-zinc-500 hover:text-ink-900 dark:hover:text-white transition-colors shrink-0"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 title={showPassword ? 'Hide password' : 'Show password'}
               >

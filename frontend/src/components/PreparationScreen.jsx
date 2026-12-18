@@ -62,60 +62,63 @@ export default function PreparationScreen({
   const isUrgent = timeLeft <= 10;
 
   return (
-    <div className="flex-grow flex items-center justify-center animate-fade-in-up py-6">
-      <div className="w-full max-w-3xl mx-auto space-y-8">
-        {/* Centered Open Prompt & Countdown */}
+    <div className="flex-grow flex items-center justify-center animate-fade-in-up -mt-10 py-6">
+      <div className="w-full max-w-3xl mx-auto space-y-7">
         <div className="text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface-100 text-xs font-medium text-ink-700">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 dark:bg-[#261C2E]/90 border border-[#18121E]/[0.06] dark:border-[#F8F4F9]/10 backdrop-blur-md shadow-sm text-xs font-medium text-[#18121E] dark:text-[#F8F4F9]">
+            <span className="w-2 h-2 rounded-full bg-gradient-to-r from-[#E83F6F] to-[#FFBF00]" />
             <span>Prepare</span>
             {topicMeta?.category && (
               <>
-                <span className="text-ink-400">·</span>
-                <span className="text-ink-500">{topicMeta.category}</span>
+                <span className="text-[#9B8CA8] dark:text-[#F8F4F9]/40">·</span>
+                <span className="text-[#6D5E79] dark:text-[#F8F4F9]/75">{topicMeta.category}</span>
               </>
             )}
           </div>
 
-          <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-ink-900 leading-tight">
+          <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.035em] text-[#18121E] dark:text-[#F8F4F9] leading-tight">
             “{topic}”
           </h1>
 
           {topicMeta?.tip && (
-            <p className="text-sm text-ink-500 max-w-lg mx-auto inline-flex items-center justify-center gap-2">
-              <Lightbulb size={15} className="text-sunny-500 shrink-0" />
+            <p className="text-sm sm:text-base text-[#6D5E79] dark:text-[#F8F4F9]/75 max-w-lg mx-auto inline-flex items-center justify-center gap-2">
+              <Lightbulb size={15} className="text-[#FFBF00] shrink-0" />
               <span>{topicMeta.tip}</span>
             </p>
           )}
         </div>
 
-        {/* Clean Progress Track + Timer */}
+        {/* Sunset Gold & Magenta Gradient Progress Track + Timer */}
         <div className="max-w-md mx-auto space-y-2.5">
           <div className="flex items-baseline justify-between">
-            <span className="text-xs font-medium text-ink-500">
+            <span className="text-xs font-medium text-[#6D5E79] dark:text-[#F8F4F9]/65">
               Recording begins when timer ends
             </span>
             <span
               className={`text-3xl font-mono font-semibold tabular-nums ${
-                isUrgent ? 'text-coral-500' : 'text-ink-900'
+                isUrgent ? 'text-[#E83F6F]' : 'text-[#18121E] dark:text-[#FFBF00]'
               }`}
             >
               {formatClock(timeLeft)}
             </span>
           </div>
-          <div className="w-full h-2 rounded-full bg-surface-100 overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-white/75 dark:bg-[#261C2E] backdrop-blur-sm overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-1000 ease-linear ${
-                isUrgent ? 'bg-coral-500' : 'bg-sky-500'
+                isUrgent ? 'bg-[#E83F6F]' : 'bg-gradient-to-r from-[#E83F6F] to-[#FFBF00]'
               }`}
               style={{ width: `${progress}%` }}
             />
           </div>
         </div>
 
-        {/* Soft Borderless Cue Notes Pad */}
-        <div className="soft-panel rounded-3xl p-5 sm:p-6 space-y-3">
-          <div className="flex items-center justify-between text-xs text-ink-500">
-            <span className="font-semibold text-ink-900">Quick Notes (optional)</span>
+        {/* Frosted Muted Eggplant / Warm Pearl Cue Notes Pad */}
+        <div className="soft-panel rounded-3xl p-5 sm:p-6 space-y-3 relative overflow-hidden">
+          <div className="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full bg-[#E83F6F]/12 blur-2xl" />
+          <div className="flex items-center justify-between text-xs text-[#6D5E79] dark:text-[#F8F4F9]/65 relative z-10">
+            <span className="font-semibold text-[#18121E] dark:text-[#F8F4F9]">
+              Quick Notes (optional)
+            </span>
             <span>Visible while you speak</span>
           </div>
           <textarea
@@ -123,12 +126,11 @@ export default function PreparationScreen({
             onChange={(e) => setPrepNotes(e.target.value)}
             rows={4}
             placeholder={'Point: Your main thought in 1 sentence\nReason & Example: One concrete story\nWrap: Closing line'}
-            className="w-full bg-transparent text-ink-900 placeholder-ink-400 outline-none text-sm sm:text-base leading-relaxed resize-none"
+            className="relative z-10 w-full bg-transparent text-[#18121E] dark:text-[#F8F4F9] placeholder-[#9B8CA8] dark:placeholder-[#F8F4F9]/40 outline-none text-sm sm:text-base leading-relaxed resize-none"
             autoFocus
           />
         </div>
 
-        {/* Springy Pill Actions */}
         <div className="flex flex-wrap items-center justify-center gap-3">
           {onBack && (
             <button

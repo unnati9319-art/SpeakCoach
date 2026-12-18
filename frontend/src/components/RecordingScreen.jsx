@@ -154,7 +154,6 @@ export default function RecordingScreen({
     return () => clearInterval(timer);
   }, [isRecording, speakTime, stopAndFinish]);
 
-  // 60fps HiDPI Studio Waveform Renderer
   useEffect(() => {
     if (!isRecording || !canvasRef.current || !analyserRef.current) return undefined;
 
@@ -186,9 +185,9 @@ export default function RecordingScreen({
       const centerY = height / 2;
 
       const grad = ctx.createLinearGradient(0, 0, width, 0);
-      grad.addColorStop(0, '#38bdf8');
-      grad.addColorStop(0.5, '#ff5a36');
-      grad.addColorStop(1, '#16c775');
+      grad.addColorStop(0, '#E83F6F');
+      grad.addColorStop(0.5, '#FFBF00');
+      grad.addColorStop(1, '#E83F6F');
 
       for (let i = 0; i < barCount; i++) {
         const distFromCenter = Math.abs(i - (barCount - 1) / 2) / ((barCount - 1) / 2);
@@ -410,24 +409,16 @@ export default function RecordingScreen({
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center flex-grow text-center animate-fade-in-up">
-        <div className="bg-coral-100 text-coral-500 p-6 rounded-3xl mb-6 max-w-md">
+        <div className="bg-coral-100 dark:bg-coral-500/15 text-coral-500 dark:text-coral-400 p-6 rounded-3xl mb-6 max-w-md">
           <p className="text-base font-medium leading-relaxed">{error}</p>
         </div>
         <div className="flex gap-3">
           {onBack && (
-            <button
-              type="button"
-              onClick={onBack}
-              className="btn-soft px-6 py-3 text-sm"
-            >
+            <button type="button" onClick={onBack} className="btn-soft px-6 py-3 text-sm">
               Back
             </button>
           )}
-          <button
-            type="button"
-            onClick={handleRetryMic}
-            className="btn-dark px-6 py-3 text-sm"
-          >
+          <button type="button" onClick={handleRetryMic} className="btn-dark px-6 py-3 text-sm">
             Try Again
           </button>
         </div>
@@ -443,20 +434,24 @@ export default function RecordingScreen({
     : 0;
 
   return (
-    <div className="flex-grow flex flex-col justify-center animate-fade-in-up max-w-3xl w-full mx-auto py-6 space-y-7">
-      {/* Top Status Pills & Prompt */}
+    <div className="flex-grow flex flex-col justify-center animate-fade-in-up max-w-3xl w-full mx-auto -mt-10 py-6 space-y-7">
       <div className="text-center space-y-4">
         <div className="flex items-center justify-center gap-2.5">
           {isRecording && (
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-coral-100 text-coral-500 text-xs font-semibold">
-              <span className="w-2 h-2 rounded-full bg-coral-500 animate-ping" />
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 dark:bg-[#261C2E]/90 border border-[#18121E]/[0.06] dark:border-[#F8F4F9]/10 backdrop-blur-md shadow-sm text-[#E83F6F] text-xs font-semibold">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E83F6F] opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#E83F6F]" />
+              </span>
               Recording
             </span>
           )}
 
           <span
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold tabular-nums ${
-              isNearEnd ? 'bg-coral-100 text-coral-500' : 'bg-surface-100 text-ink-900'
+            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full backdrop-blur-md shadow-sm text-xs font-mono font-semibold tabular-nums border ${
+              isNearEnd
+                ? 'bg-[#E83F6F]/15 border-[#E83F6F]/40 text-[#E83F6F]'
+                : 'bg-white/80 dark:bg-[#261C2E]/90 border-[#18121E]/[0.06] dark:border-[#F8F4F9]/10 text-[#18121E] dark:text-[#FFBF00]'
             }`}
           >
             <Clock size={13} />
@@ -464,15 +459,15 @@ export default function RecordingScreen({
           </span>
         </div>
 
-        <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-ink-900 leading-snug">
+        <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.035em] text-[#18121E] dark:text-[#F8F4F9] leading-snug">
           “{topic}”
         </h1>
 
         {hasTimeLimit && (
-          <div className="max-w-xs mx-auto h-1.5 rounded-full bg-surface-100 overflow-hidden">
+          <div className="max-w-xs mx-auto h-1.5 rounded-full bg-white/75 dark:bg-[#261C2E] backdrop-blur-sm overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-1000 ease-linear ${
-                isNearEnd ? 'bg-coral-500' : 'bg-sky-500'
+                isNearEnd ? 'bg-[#E83F6F]' : 'bg-gradient-to-r from-[#E83F6F] to-[#FFBF00]'
               }`}
               style={{ width: `${progressPercent}%` }}
             />
@@ -480,53 +475,55 @@ export default function RecordingScreen({
         )}
       </div>
 
-      {/* Collapsible Prep Notes */}
       {prepNotes.trim() && (
         <div className="soft-panel rounded-2xl overflow-hidden">
           <button
             type="button"
             onClick={() => setShowNotes((prev) => !prev)}
-            className="w-full flex items-center justify-between px-5 py-3 text-xs font-semibold text-ink-700 hover:text-ink-900 transition-colors"
+            className="w-full flex items-center justify-between px-5 py-3 text-xs font-semibold text-[#3B2E46] dark:text-[#F8F4F9]/85 hover:text-[#18121E] dark:hover:text-[#F8F4F9] transition-colors"
           >
             <span className="flex items-center gap-2">
-              <StickyNote size={14} className="text-sky-500" />
+              <StickyNote size={14} className="text-[#FFBF00]" />
               Your Notes
             </span>
             {showNotes ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
           </button>
           {showNotes && (
-            <p className="px-5 pb-4 text-sm text-ink-700 whitespace-pre-wrap leading-relaxed">
+            <p className="px-5 pb-4 text-sm text-[#3B2E46] dark:text-[#F8F4F9]/80 whitespace-pre-wrap leading-relaxed">
               {prepNotes}
             </p>
           )}
         </div>
       )}
 
-      {/* Open Studio Waveform Canvas */}
-      <div className="soft-panel rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center min-h-[200px] space-y-4">
+      <div className="soft-panel rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center min-h-[210px] space-y-4 relative overflow-hidden">
+        <div
+          className={`pointer-events-none absolute inset-0 transition-opacity duration-500 bg-gradient-to-r from-[#E83F6F]/10 via-transparent to-[#FFBF00]/10 ${
+            voiceDetected ? 'opacity-100' : 'opacity-45'
+          }`}
+        />
         {isPreparingMic ? (
-          <div className="flex flex-col items-center gap-2.5 text-ink-500">
-            <Mic size={24} className="text-sky-500 animate-pulse" />
+          <div className="relative z-10 flex flex-col items-center gap-2.5 text-[#6D5E79] dark:text-[#F8F4F9]/70">
+            <Mic size={24} className="text-[#E83F6F] animate-pulse" />
             <p className="text-sm font-medium">Connecting microphone...</p>
           </div>
         ) : (
-          <>
+          <div className="relative z-10 w-full flex flex-col items-center space-y-4">
             <div className="w-full max-w-lg h-24 flex items-center justify-center">
               <canvas ref={canvasRef} className="w-full h-full block" />
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-ink-500">
-              <span className="font-medium text-ink-900">
+            <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-[#6D5E79] dark:text-[#F8F4F9]/70">
+              <span className="font-medium text-[#18121E] dark:text-[#F8F4F9]">
                 {voiceDetected ? 'Listening clearly' : 'Start speaking whenever ready'}
               </span>
               <span>·</span>
-              <span className="font-mono">Pauses detected: {livePauseCount}</span>
+              <span className="font-mono text-[#FFBF00]">Pauses detected: {livePauseCount}</span>
             </div>
-          </>
+          </div>
         )}
       </div>
 
-      {/* Springy Stop CTA */}
       <div className="flex justify-center">
         <button
           type="button"
@@ -534,7 +531,7 @@ export default function RecordingScreen({
           disabled={isPreparingMic}
           className="btn-dark px-8 py-3.5 text-sm sm:text-base inline-flex items-center gap-2.5 disabled:opacity-50"
         >
-          <Square size={14} fill="currentColor" className="text-coral-400" />
+          <Square size={14} fill="currentColor" className="text-[#FFBF00]" />
           <span>Stop &amp; Analyze</span>
         </button>
       </div>

@@ -1,82 +1,48 @@
 import React, { useState } from 'react';
 import { Sparkles, RefreshCw, ArrowRight, SlidersHorizontal } from 'lucide-react';
 import { apiUrl } from '../config/api';
-import { pickRandomLocalTopic } from '../data/topics';
-
-const CATEGORY_DOT = {
-  Impromptu: 'bg-sky-400',
-  Interview: 'bg-coral-500',
-  Storytelling: 'bg-mint-500',
-  Opinion: 'bg-sunny-400',
-  'Explain Simply': 'bg-ink-900',
-};
+import { CURATED_TOPICS, pickRandomLocalTopic } from '../data/topics';
 
 function FloatingStageDecor() {
   return (
     <>
-      {/* Left Playful Vector Shapes (Family-inspired minimal accents) */}
+      {/* Left Playful Vector Shapes (Hot Magenta + Sunset Gold palette) */}
       <div className="pointer-events-none hidden md:block absolute left-0 lg:left-4 xl:left-8 top-1/2 -translate-y-1/2 w-40 lg:w-52 h-64 select-none">
-        <div className="absolute left-8 top-6 w-24 lg:w-28 h-24 lg:h-28 rounded-full bg-surface-100 animate-float-reverse" />
+        <div className="absolute left-8 top-6 w-24 lg:w-28 h-24 lg:h-28 rounded-full bg-white/55 dark:bg-[#261C2E]/80 backdrop-blur-sm animate-float-reverse" />
         <svg
           viewBox="0 0 110 110"
-          className="absolute left-2 lg:left-4 top-12 w-24 lg:w-28 h-24 lg:h-28 animate-float-slow drop-shadow-[0_12px_24px_rgba(56,189,248,0.22)]"
+          className="absolute left-2 lg:left-4 top-12 w-24 lg:w-28 h-24 lg:h-28 animate-float-slow drop-shadow-[0_12px_24px_rgba(232,63,111,0.28)]"
         >
-          <rect x="14" y="16" width="76" height="72" rx="26" fill="#38bdf8" />
-          <circle cx="42" cy="49" r="5" fill="#18181b" />
-          <circle cx="62" cy="49" r="5" fill="#18181b" />
+          <rect x="14" y="16" width="76" height="72" rx="26" fill="#E83F6F" />
+          <circle cx="42" cy="49" r="5" fill="#F8F4F9" />
+          <circle cx="62" cy="49" r="5" fill="#F8F4F9" />
           <path
             d="M44 62c4 5 12 5 16 0"
-            stroke="#18181b"
+            stroke="#F8F4F9"
             strokeWidth="3.5"
             strokeLinecap="round"
             fill="none"
           />
         </svg>
-        <svg viewBox="0 0 40 40" className="absolute left-28 lg:left-32 top-6 w-7 lg:w-8 h-7 lg:h-8 animate-float-reverse">
-          <path
-            d="M20 3l4.5 11.5L36 19l-11.5 4.5L20 35l-4.5-11.5L4 19l11.5-4.5z"
-            fill="#fbbf24"
-          />
-        </svg>
-        <div className="absolute left-24 lg:left-28 top-44 w-6 lg:w-7 h-6 lg:h-7 rounded-full bg-coral-500 animate-float-slow" />
+        <div className="absolute left-24 lg:left-28 top-44 w-5 lg:w-6 h-5 lg:h-6 rounded-full bg-[#FFBF00] shadow-[0_0_16px_rgba(255,191,0,0.45)] animate-float-slow" />
       </div>
 
       {/* Right Playful Vector Shapes */}
       <div className="pointer-events-none hidden md:block absolute right-0 lg:right-4 xl:right-8 top-1/2 -translate-y-1/2 w-40 lg:w-52 h-64 select-none">
-        <div className="absolute right-8 top-10 w-20 lg:w-24 h-20 lg:h-24 rounded-full bg-surface-100 animate-float-slow" />
-        <svg
-          viewBox="0 0 110 110"
-          className="absolute right-4 lg:right-6 top-8 w-20 lg:w-24 h-20 lg:h-24 animate-float-reverse drop-shadow-[0_12px_24px_rgba(22,199,117,0.2)]"
-        >
-          <rect x="14" y="22" width="82" height="60" rx="30" fill="#16c775" />
-          <path
-            d="M36 48c2-3 6-3 8 0M66 48c2-3 6-3 8 0"
-            stroke="#18181b"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <path
-            d="M46 60c5 5 13 5 18 0"
-            stroke="#18181b"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            fill="none"
-          />
-        </svg>
+        <div className="absolute right-8 top-10 w-20 lg:w-24 h-20 lg:h-24 rounded-full bg-white/55 dark:bg-[#261C2E]/80 backdrop-blur-sm animate-float-slow" />
         <svg
           viewBox="0 0 56 56"
-          className="absolute right-20 lg:right-24 top-36 w-12 lg:w-14 h-12 lg:h-14 animate-float-slow drop-shadow-[0_10px_20px_rgba(255,90,54,0.22)]"
+          className="absolute right-12 lg:right-14 top-20 w-14 lg:w-16 h-14 lg:h-16 animate-float-reverse drop-shadow-[0_12px_24px_rgba(255,191,0,0.28)]"
         >
-          <circle cx="28" cy="28" r="24" fill="#ff5a36" />
+          <circle cx="28" cy="28" r="24" fill="#FFBF00" />
           <path
             d="M21 29v-2M25.5 33V23M30.5 35V21M35 30v-4"
-            stroke="#ffffff"
+            stroke="#18121E"
             strokeWidth="2.8"
             strokeLinecap="round"
           />
         </svg>
-        <div className="absolute right-4 lg:right-6 top-40 w-7 lg:w-8 h-7 lg:h-8 rounded-full border-[5px] border-sky-400 animate-float-reverse" />
+        <div className="absolute right-4 lg:right-6 top-44 w-7 lg:w-8 h-7 lg:h-8 rounded-full border-[5px] border-[#E83F6F] animate-float-slow" />
       </div>
     </>
   );
@@ -142,36 +108,32 @@ export default function TopicSelectionScreen({
     }
   };
 
-  const speakLabel = speakTime > 0 ? `${speakTime}s` : '∞';
-
   return (
-    <section className="relative flex-grow flex flex-col items-center justify-center text-center py-6 animate-fade-in-up overflow-hidden">
-      <FloatingStageDecor />
+    <section className="relative flex-grow flex flex-col items-center justify-center text-center -mt-20 pt-24 pb-8 px-5 sm:px-8 animate-fade-in-up overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 max-w-6xl mx-auto">
+        <FloatingStageDecor />
+      </div>
 
       <div className="relative z-10 max-w-xl mx-auto px-4 space-y-5">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-100 text-xs font-medium text-ink-700">
-          <span
-            className={`w-2 h-2 rounded-full ${
-              CATEGORY_DOT[activeTopic.category] || 'bg-sky-400'
-            }`}
-          />
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-[#261C2E]/90 border border-[#18121E]/[0.06] dark:border-[#F8F4F9]/10 backdrop-blur-md shadow-sm text-xs font-medium text-[#18121E] dark:text-[#F8F4F9]">
+          <span className="w-2 h-2 rounded-full bg-gradient-to-r from-[#E83F6F] to-[#FFBF00]" />
           <span>{activeTopic.category}</span>
-          <span className="text-ink-400">·</span>
-          <span className="text-ink-500">
+          <span className="text-[#9B8CA8] dark:text-[#F8F4F9]/40">·</span>
+          <span className="text-[#6D5E79] dark:text-[#F8F4F9]/75">
             {activeTopic.source === 'ai' ? 'AI Prompt' : 'Ready to Speak'}
           </span>
         </div>
 
-        <h1 className="font-display text-5xl sm:text-6xl font-bold tracking-[-0.035em] text-ink-900 leading-[1.04]">
+        <h1 className="font-display text-5xl sm:text-6xl font-bold tracking-[-0.035em] text-[#18121E] dark:text-[#F8F4F9] leading-[1.04]">
           Hello, {userName}.
         </h1>
 
-        <p className="text-lg sm:text-2xl text-ink-700 font-medium leading-relaxed max-w-lg mx-auto">
+        <p className="text-lg sm:text-2xl text-[#3B2E46] dark:text-[#F8F4F9]/90 font-medium leading-relaxed max-w-lg mx-auto">
           “{activeTopic.topic}”
         </p>
 
         {activeTopic.tip && (
-          <p className="text-sm text-ink-500 max-w-md mx-auto leading-relaxed">
+          <p className="text-sm text-[#6D5E79] dark:text-[#F8F4F9]/70 max-w-md mx-auto leading-relaxed">
             {activeTopic.tip}
           </p>
         )}
@@ -197,31 +159,36 @@ export default function TopicSelectionScreen({
             className="btn-soft px-6 py-3.5 text-sm sm:text-base inline-flex items-center gap-2 disabled:opacity-60 group"
           >
             {isGenerating ? (
-              <RefreshCw size={16} className="text-coral-500 animate-spin" />
+              <RefreshCw size={16} className="text-[#FFBF00] animate-spin" />
             ) : (
               <Sparkles
                 size={16}
-                className="text-coral-500 transition-transform duration-200 group-hover:rotate-12"
+                className="text-[#FFBF00] transition-transform duration-200 group-hover:rotate-12"
               />
             )}
             <span>{isGenerating ? 'Shuffling...' : 'Shuffle AI Topic'}</span>
           </button>
         </div>
 
-        {/* Next-Page Link for Timers & All Topics (no scrolling on Home) */}
-        <div className="pt-2">
+        {/* Highlighted & Animated Browse Topics Button */}
+        <div className="pt-3">
           <button
             type="button"
             onClick={onOpenBrowser}
-            className="btn-spring inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-ink-500 hover:text-ink-900 hover:bg-surface-100 group"
+            className="btn-browse-glow inline-flex items-center gap-2.5 px-5 py-2.5 text-xs sm:text-sm group"
           >
-            <SlidersHorizontal size={14} className="text-sky-500" />
-            <span>
-              Browse all topics &amp; timers ({prepTime}s prep · {speakLabel} speak)
+            <span className="w-2 h-2 rounded-full bg-[#E83F6F] animate-pulse shrink-0" />
+            <SlidersHorizontal
+              size={14}
+              className="text-[#E83F6F] dark:text-[#FFBF00] transition-transform duration-200 group-hover:rotate-12"
+            />
+            <span>Browse all topics</span>
+            <span className="px-2 py-0.5 rounded-full bg-[#FFBF00] text-[#18121E] text-[11px] font-mono font-semibold">
+              {CURATED_TOPICS.length} prompts
             </span>
             <ArrowRight
-              size={13}
-              className="transition-transform duration-200 group-hover:translate-x-0.5"
+              size={14}
+              className="text-[#E83F6F] dark:text-[#FFBF00] transition-transform duration-200 group-hover:translate-x-1"
             />
           </button>
         </div>

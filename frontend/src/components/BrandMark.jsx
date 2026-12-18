@@ -9,14 +9,19 @@ export default function BrandMark({ className = 'w-6 h-6' }) {
       className={className}
       aria-hidden="true"
     >
-      <rect width="32" height="32" rx="10" fill="#18181b" />
+      <rect
+        width="32"
+        height="32"
+        rx="10"
+        className="fill-[#18121E] dark:fill-[#261C2E] transition-colors"
+      />
       <path
         d="M10.5 17.5V14.5M14.2 21V11M17.8 22V10M21.5 18.5V13.5"
-        stroke="#ffffff"
+        stroke="#F8F4F9"
         strokeWidth="2.3"
         strokeLinecap="round"
       />
-      <circle cx="24" cy="8.5" r="2.2" fill="#38bdf8" />
+      <circle cx="24" cy="8.5" r="2.3" fill="#E83F6F" />
     </svg>
   );
 }
