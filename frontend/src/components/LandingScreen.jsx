@@ -1,11 +1,18 @@
 import React from 'react';
-import { ArrowRight, Mic } from 'lucide-react';
+import { ArrowRight, Mic, History, LogIn, UserPlus } from 'lucide-react';
 import BrandMark from './BrandMark';
 
-export default function LandingScreen({ userName, setUserName, onNext }) {
+export default function LandingScreen({
+  userName,
+  setUserName,
+  authUser,
+  onNext,
+  onOpenAuth,
+  onOpenHistory,
+}) {
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (userName.trim()) onNext();
+    if (authUser || userName.trim()) onNext();
   };
 
   return (
@@ -44,9 +51,7 @@ export default function LandingScreen({ userName, setUserName, onNext }) {
             </div>
           </div>
 
-          <h1
-            className="text-5xl sm:text-7xl font-semibold tracking-[-0.03em] text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-raygrey-100 drop-shadow-[0_4px_24px_rgba(0,0,0,0.5)] leading-[1.02]"
-          >
+          <h1 className="text-5xl sm:text-7xl font-semibold tracking-[-0.03em] text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-raygrey-100 drop-shadow-[0_4px_24px_rgba(0,0,0,0.5)] leading-[1.02]">
             SpeakCoach
           </h1>
         </div>
@@ -61,39 +66,91 @@ export default function LandingScreen({ userName, setUserName, onNext }) {
           </p>
         </div>
 
-        {/* Staggered Raycast Command Input + Crisp Light CTA */}
-        <form
-          onSubmit={handleSubmit}
-          className="animate-hero-controls mt-9 w-full max-w-md space-y-4"
-        >
-          <div className="ray-card rounded-2xl p-1.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 focus-within:border-primary-500/50 transition-colors shadow-[0_18px_40px_rgba(0,0,0,0.55)]">
-            <div className="flex items-center flex-grow px-3">
-              <Mic size={16} className="text-primary-500 shrink-0 mr-2.5" />
-              <input
-                id="name"
-                type="text"
-                value={userName}
-                onChange={(e) => setUserName(e.target.value)}
-                className="w-full py-2.5 bg-transparent text-white placeholder-raygrey-300 outline-none text-sm sm:text-base"
-                placeholder="Enter your name to start..."
-                autoFocus
-              />
-            </div>
+        {/* Staggered Controls */}
+        <div className="animate-hero-controls mt-9 w-full max-w-md space-y-4">
+          {authUser ? (
+            <div className="space-y-3">
+              <div className="ray-card rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div className="text-left">
+                  <p className="text-xs font-mono text-mint-400">Signed in</p>
+                  <p className="text-sm font-medium text-white truncate max-w-[210px]">
+                    {userName || authUser.email}
+                  </p>
+                </div>
 
-            <button
-              type="submit"
-              disabled={!userName.trim()}
-              className="ray-btn-light rounded-xl px-5 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-55 disabled:cursor-not-allowed"
-            >
-              <span>Start Practice</span>
-              <ArrowRight size={15} />
-            </button>
-          </div>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={onOpenHistory}
+                    className="ray-card rounded-xl px-3.5 py-2.5 text-xs font-medium text-raygrey-100 hover:text-white inline-flex items-center justify-center gap-1.5 flex-1 sm:flex-initial"
+                  >
+                    <History size={14} className="text-secondary-500" />
+                    <span>History</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onNext}
+                    className="ray-btn-light rounded-xl px-5 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-1.5 flex-1 sm:flex-initial"
+                  >
+                    <span>Start Practice</span>
+                    <ArrowRight size={15} />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <>
+              <form onSubmit={handleSubmit} className="space-y-3">
+                <div className="ray-card rounded-2xl p-1.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 focus-within:border-primary-500/50 transition-colors shadow-[0_18px_40px_rgba(0,0,0,0.55)]">
+                  <div className="flex items-center flex-grow px-3">
+                    <Mic size={16} className="text-primary-500 shrink-0 mr-2.5" />
+                    <input
+                      id="name"
+                      type="text"
+                      value={userName}
+                      onChange={(e) => setUserName(e.target.value)}
+                      className="w-full py-2.5 bg-transparent text-white placeholder-raygrey-300 outline-none text-sm sm:text-base"
+                      placeholder="Guest name to start..."
+                      autoFocus
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={!userName.trim()}
+                    className="ray-btn-light rounded-xl px-5 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-55 disabled:cursor-not-allowed"
+                  >
+                    <span>Start as Guest</span>
+                    <ArrowRight size={15} />
+                  </button>
+                </div>
+              </form>
+
+              <div className="flex items-center justify-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('signup')}
+                  className="ray-card px-4 py-2 rounded-xl text-xs font-medium text-white hover:border-primary-500/45 transition inline-flex items-center gap-1.5"
+                >
+                  <UserPlus size={13} className="text-primary-400" />
+                  <span>Create Account</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('login')}
+                  className="ray-card px-4 py-2 rounded-xl text-xs font-medium text-raygrey-100 hover:text-white hover:border-white/20 transition inline-flex items-center gap-1.5"
+                >
+                  <LogIn size={13} className="text-secondary-500" />
+                  <span>Log In</span>
+                </button>
+              </div>
+            </>
+          )}
 
           <p className="font-mono text-[11px] sm:text-xs text-raygrey-300 tracking-wide">
-            AI Topics &nbsp;·&nbsp; Real Audio Capture &nbsp;·&nbsp; Powered by Gemini
+            AI Topics &nbsp;·&nbsp; Real Audio Capture &nbsp;·&nbsp; Saved Progress
           </p>
-        </form>
+        </div>
       </div>
     </section>
   );

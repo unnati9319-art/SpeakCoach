@@ -11,6 +11,7 @@ import {
   Volume2,
   Target,
   FileText,
+  BookmarkCheck,
 } from 'lucide-react';
 import { apiUrl } from '../config/api';
 
@@ -30,8 +31,11 @@ function blobToBase64(blob) {
 export default function FeedbackScreen({
   recordingResult,
   topic,
+  topicCategory,
   prepTime,
   speakTime,
+  authToken,
+  onOpenAuth,
   onRetrySameTopic,
   onNewTopic,
 }) {
@@ -52,13 +56,19 @@ export default function FeedbackScreen({
 
     try {
       const audioBase64 = await blobToBase64(recordingResult.audioBlob);
+      const headers = {
+        'Content-Type': 'application/json',
+        ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+      };
+
       const response = await fetch(apiUrl('/api/analyze-speech'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           audioBase64,
           mimeType: recordingResult.mimeType,
           topic,
+          category: topicCategory,
           prepTime,
           speakTime,
           durationSeconds: recordingResult.durationSeconds,
@@ -78,7 +88,7 @@ export default function FeedbackScreen({
     } finally {
       setLoading(false);
     }
-  }, [recordingResult, topic, prepTime, speakTime]);
+  }, [recordingResult, topic, topicCategory, prepTime, speakTime, authToken]);
 
   useEffect(() => {
     runAnalysis();
@@ -139,23 +149,41 @@ export default function FeedbackScreen({
 
   if (!analysis) return null;
 
-  const { transcript = '', metrics = {}, feedback = {} } = analysis;
+  const { transcript = '', metrics = {}, feedback = {}, savedSessionId } = analysis;
   const fluencyScore = Math.max(0, Math.min(10, Number(feedback.fluency_score) || 0));
   const clarityScore = Math.max(0, Math.min(10, Number(feedback.clarity_score) || 0));
   const fillerCount = metrics.fillerCount ?? Number(feedback.filler_word_count) ?? 0;
 
   return (
     <div className="flex flex-col h-full animate-fade-in-up overflow-y-auto pr-2 custom-scrollbar space-y-6">
-      {/* Topic + Audio Playback */}
+      {/* Topic + Save status + Audio Playback */}
       <div className="space-y-3">
-        {topic && (
-          <div className="px-4 py-2.5 rounded-xl bg-dark-900/70 border border-dark-border text-sm text-raygrey-100">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-dark-900/70 border border-dark-border text-sm text-raygrey-100">
+          <div>
             <span className="text-[11px] font-mono uppercase tracking-wider text-primary-400 mr-2">
               Topic:
             </span>
             {topic}
           </div>
-        )}
+
+          {savedSessionId ? (
+            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-mint-400 shrink-0">
+              <BookmarkCheck size={13} />
+              Saved to history
+            </span>
+          ) : (
+            !authToken &&
+            onOpenAuth && (
+              <button
+                type="button"
+                onClick={() => onOpenAuth('signup')}
+                className="text-[11px] font-mono text-secondary-400 hover:underline shrink-0 text-left sm:text-right"
+              >
+                Sign up to save history →
+              </button>
+            )
+          )}
+        </div>
 
         {recordingResult?.audioUrl && (
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 px-4 py-3 rounded-xl ray-card">

@@ -6,6 +6,15 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { TOPIC_CATEGORIES, pickFallbackTopic } from './topics.js';
 import { computeSpeechMetrics } from './metrics.js';
+import {
+  isSupabaseConfigured,
+  getSupabaseAdmin,
+  getAuthenticatedUser,
+  ensureUserProfile,
+  savePracticeSession,
+  listUserSessions,
+  deleteUserSession,
+} from './supabase.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -214,7 +223,6 @@ async function generateCoachingFeedback({ transcript, topic, prepTime, speakTime
     systemInstruction: FEEDBACK_SYSTEM_PROMPT,
   });
 
-  // Keep deterministic filler count anchored to measured breakdown
   if (metrics && typeof metrics.fillerCount === 'number') {
     feedback.filler_word_count = metrics.fillerCount;
   }
@@ -222,10 +230,30 @@ async function generateCoachingFeedback({ transcript, topic, prepTime, speakTime
   return feedback;
 }
 
+/**
+ * Middleware-style helper that requires Supabase configuration and a verified user token.
+ */
+async function requireAuthenticatedUser(req, res) {
+  if (!isSupabaseConfigured()) {
+    res.status(503).json({
+      error: 'Database is not configured on the backend server.',
+    });
+    return null;
+  }
+
+  const user = await getAuthenticatedUser(req);
+  if (!user) {
+    res.status(401).json({ error: 'Authentication required. Please log in.' });
+    return null;
+  }
+  return user;
+}
+
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
     geminiConfigured: hasConfiguredApiKey,
+    supabaseConfigured: isSupabaseConfigured(),
     model: MODEL_CANDIDATES[0],
     fallbackModels: MODEL_CANDIDATES.slice(1),
     timestamp: new Date().toISOString(),
@@ -289,6 +317,7 @@ app.post('/api/analyze-speech', async (req, res) => {
       audioBase64,
       mimeType,
       topic,
+      category,
       prepTime,
       speakTime,
       durationSeconds,
@@ -304,6 +333,8 @@ app.post('/api/analyze-speech', async (req, res) => {
         error: 'GEMINI_API_KEY is not configured on the backend server. Add it to .env and restart.',
       });
     }
+
+    const user = await getAuthenticatedUser(req);
 
     const { transcript, model: transcribeModel } = await transcribeAudioWithFallback({
       audioBase64,
@@ -324,11 +355,28 @@ app.post('/api/analyze-speech', async (req, res) => {
       metrics,
     });
 
+    // Save non-empty sessions for logged-in users
+    let savedSessionId = null;
+    if (user && transcript.trim().length > 0) {
+      const saveResult = await savePracticeSession({
+        user,
+        topic,
+        category,
+        prepTime,
+        durationSeconds: durationSeconds ?? speakTime ?? 0,
+        transcript,
+        metrics,
+        feedback,
+      });
+      savedSessionId = saveResult.sessionId;
+    }
+
     return res.json({
       transcript,
       transcribeModel,
       metrics,
       feedback,
+      savedSessionId,
     });
   } catch (error) {
     console.error('Error analyzing speech:', error);
@@ -340,7 +388,7 @@ app.post('/api/analyze-speech', async (req, res) => {
 
 app.post('/api/feedback', async (req, res) => {
   try {
-    const { transcript, topic, prepTime, speakTime, audioMetrics } = req.body || {};
+    const { transcript, topic, category, prepTime, speakTime, audioMetrics } = req.body || {};
 
     if (typeof transcript !== 'string') {
       return res.status(400).json({ error: 'Transcript is required and must be a string' });
@@ -351,6 +399,8 @@ app.post('/api/feedback', async (req, res) => {
         error: 'GEMINI_API_KEY is not configured on the backend server. Add it to .env and restart.',
       });
     }
+
+    const user = await getAuthenticatedUser(req);
 
     const metrics = computeSpeechMetrics({
       transcript,
@@ -366,13 +416,104 @@ app.post('/api/feedback', async (req, res) => {
       metrics,
     });
 
+    let savedSessionId = null;
+    if (user && transcript.trim().length > 0) {
+      const saveResult = await savePracticeSession({
+        user,
+        topic,
+        category,
+        prepTime,
+        durationSeconds: speakTime || 0,
+        transcript,
+        metrics,
+        feedback,
+      });
+      savedSessionId = saveResult.sessionId;
+    }
+
     return res.json({
       ...feedback,
       metrics,
+      savedSessionId,
     });
   } catch (error) {
     console.error('Error generating feedback:', error);
     return res.status(500).json({ error: 'An error occurred while generating feedback. Please try again.' });
+  }
+});
+
+app.get('/api/profile', async (req, res) => {
+  const user = await requireAuthenticatedUser(req, res);
+  if (!user) return;
+
+  try {
+    const profile = await ensureUserProfile(user);
+    return res.json({ profile });
+  } catch (error) {
+    console.error('Error loading profile:', error);
+    return res.status(500).json({ error: 'Failed to load profile.' });
+  }
+});
+
+app.put('/api/profile', async (req, res) => {
+  const user = await requireAuthenticatedUser(req, res);
+  if (!user) return;
+
+  try {
+    const client = getSupabaseAdmin();
+    const { name, phone } = req.body || {};
+
+    const cleanName = typeof name === 'string' ? name.trim() : undefined;
+    const cleanPhone = typeof phone === 'string' ? phone.trim() : undefined;
+
+    const updates = {
+      id: user.id,
+      email: user.email || '',
+      updated_at: new Date().toISOString(),
+      ...(cleanName !== undefined ? { name: cleanName } : {}),
+      ...(cleanPhone !== undefined ? { phone: cleanPhone } : {}),
+    };
+
+    const { data, error } = await client
+      .from('profiles')
+      .upsert(updates, { onConflict: 'id' })
+      .select('*')
+      .single();
+
+    if (error) throw error;
+    return res.json({ profile: data });
+  } catch (error) {
+    console.error('Error updating profile:', error);
+    return res.status(500).json({ error: 'Failed to update profile.' });
+  }
+});
+
+app.get('/api/sessions', async (req, res) => {
+  const user = await requireAuthenticatedUser(req, res);
+  if (!user) return;
+
+  try {
+    const result = await listUserSessions(user.id, req.query.limit);
+    return res.json(result);
+  } catch (error) {
+    console.error('Error fetching sessions:', error);
+    return res.status(500).json({ error: 'Failed to load practice history.' });
+  }
+});
+
+app.delete('/api/sessions/:id', async (req, res) => {
+  const user = await requireAuthenticatedUser(req, res);
+  if (!user) return;
+
+  try {
+    const deleted = await deleteUserSession(user.id, req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ error: 'Session not found.' });
+    }
+    return res.json({ deleted: true });
+  } catch (error) {
+    console.error('Error deleting session:', error);
+    return res.status(500).json({ error: 'Failed to delete session.' });
   }
 });
 
