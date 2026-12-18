@@ -45,7 +45,7 @@ begin
   insert into public.profiles (id, name, email, phone)
   values (
     new.id,
-    coalesce(new.raw_user_meta_data->>'name', ''),
+    coalesce(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name', ''),
     coalesce(new.email, ''),
     coalesce(new.raw_user_meta_data->>'phone', '')
   )

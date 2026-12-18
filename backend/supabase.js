@@ -68,7 +68,7 @@ export async function ensureUserProfile(user) {
   const meta = user.user_metadata || {};
   const payload = {
     id: user.id,
-    name: String(meta.name || '').trim(),
+    name: String(meta.full_name || meta.name || '').trim(),
     email: String(user.email || '').trim(),
     phone: String(meta.phone || '').trim(),
   };

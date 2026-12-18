@@ -20,6 +20,7 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [needsEmailConfirm, setNeedsEmailConfirm] = useState(false);
   const [error, setError] = useState('');
@@ -43,6 +44,34 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
     setNeedsEmailConfirm(false);
     setError('');
     setNotice('');
+  };
+
+  const handleGoogleSignIn = async () => {
+    setError('');
+    setNotice('');
+    setNeedsEmailConfirm(false);
+
+    if (!isSupabaseConfigured || !supabase) {
+      setError(
+        'Database auth is not configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to connect.'
+      );
+      return;
+    }
+
+    setGoogleLoading(true);
+    try {
+      const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}`;
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo,
+        },
+      });
+      if (oauthError) throw oauthError;
+    } catch (err) {
+      setError(err.message || 'Could not start Google sign-in.');
+      setGoogleLoading(false);
+    }
   };
 
   const handleResendConfirmation = async () => {
@@ -237,6 +266,41 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
             <span>{notice}</span>
           </div>
         )}
+
+        <button
+          type="button"
+          onClick={handleGoogleSignIn}
+          disabled={loading || googleLoading}
+          className="w-full ray-card hover:border-white/20 rounded-xl py-2.5 px-4 text-sm font-medium text-white inline-flex items-center justify-center gap-2.5 transition-all disabled:opacity-50"
+        >
+          <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="#EA4335"
+              d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.8-5.4 3.8-3.2 0-5.9-2.7-5.9-6s2.7-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.3 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"
+            />
+            <path
+              fill="#34A853"
+              d="M3.5 7.4l3.2 2.3C7.6 7.9 9.6 6.5 12 6.5c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.3 14.6 2.4 12 2.4 8.3 2.4 5.1 4.5 3.5 7.4z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M12 21.6c2.5 0 4.6-.8 6.2-2.3l-2.9-2.4c-.8.6-1.9 1-3.3 1-3 0-5.6-2-6.5-4.8l-3.2 2.5C4 19.2 7.7 21.6 12 21.6z"
+            />
+            <path
+              fill="#4285F4"
+              d="M21.2 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.4c-.3 1.4-1.1 2.5-2.1 3.2l2.9 2.4c1.7-1.6 3-3.9 3-7.5z"
+            />
+          </svg>
+          <span>{googleLoading ? 'Connecting to Google...' : 'Continue with Google'}</span>
+        </button>
+
+        <div className="relative my-4 flex items-center">
+          <div className="flex-grow border-t border-dark-border" />
+          <span className="mx-3 text-[11px] font-mono uppercase tracking-wider text-raygrey-300">
+            or with email
+          </span>
+          <div className="flex-grow border-t border-dark-border" />
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           {mode === 'signup' && (

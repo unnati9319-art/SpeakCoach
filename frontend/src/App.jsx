@@ -38,6 +38,7 @@ function App() {
     if (nextSession?.user) {
       const metaName =
         overrideMeta?.name ||
+        nextSession.user.user_metadata?.full_name ||
         nextSession.user.user_metadata?.name ||
         nextSession.user.email?.split('@')[0] ||
         '';
