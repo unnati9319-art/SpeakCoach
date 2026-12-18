@@ -1,5 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { X, User, Mail, Phone, Lock, AlertCircle, CheckCircle2 } from 'lucide-react';
+import {
+  X,
+  User,
+  Mail,
+  Phone,
+  Lock,
+  Eye,
+  EyeOff,
+  AlertCircle,
+  CheckCircle2,
+} from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../config/supabase';
 
 export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onSuccess }) {
@@ -8,13 +18,18 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [needsEmailConfirm, setNeedsEmailConfirm] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
     if (isOpen) {
       setMode(initialMode);
+      setShowPassword(false);
+      setNeedsEmailConfirm(false);
       setError('');
       setNotice('');
     }
@@ -22,10 +37,43 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
 
   if (!isOpen) return null;
 
+  const switchMode = (nextMode) => {
+    setMode(nextMode);
+    setShowPassword(false);
+    setNeedsEmailConfirm(false);
+    setError('');
+    setNotice('');
+  };
+
+  const handleResendConfirmation = async () => {
+    const cleanEmail = email.trim();
+    if (!supabase || !cleanEmail) return;
+
+    setResending(true);
+    setError('');
+    setNotice('');
+    try {
+      const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}`;
+      const { error: resendErr } = await supabase.auth.resend({
+        type: 'signup',
+        email: cleanEmail,
+        options: { emailRedirectTo: redirectTo },
+      });
+      if (resendErr) throw resendErr;
+      setNeedsEmailConfirm(false);
+      setNotice(`Confirmation email resent to ${cleanEmail}. Check your inbox or spam folder.`);
+    } catch (err) {
+      setError(err.message || 'Could not resend confirmation email.');
+    } finally {
+      setResending(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setNotice('');
+    setNeedsEmailConfirm(false);
 
     if (!isSupabaseConfigured || !supabase) {
       setError(
@@ -43,10 +91,12 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
         setError('Please enter your name.');
         return;
       }
-      const digitsOnly = cleanPhone.replace(/\D/g, '');
-      if (digitsOnly.length < 7) {
-        setError('Please enter a valid phone number.');
-        return;
+      if (cleanPhone) {
+        const digitsOnly = cleanPhone.replace(/\D/g, '');
+        if (digitsOnly.length < 7) {
+          setError('Please enter a valid phone number, or leave it blank.');
+          return;
+        }
       }
       if (password.length < 6) {
         setError('Password must be at least 6 characters.');
@@ -77,10 +127,11 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
           onClose();
         } else {
           setNotice(
-            'Account created! Check your email inbox to confirm your address, then log in.'
+            'Account created! Check your email (and spam folder) to confirm, or turn off "Confirm email" in Supabase Auth settings.'
           );
           setMode('login');
           setPassword('');
+          setShowPassword(false);
         }
       } else {
         const { data, error: signInError } = await supabase.auth.signInWithPassword({
@@ -95,7 +146,11 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
         }
       }
     } catch (err) {
-      setError(err.message || 'Authentication failed. Please try again.');
+      const msg = err.message || 'Authentication failed. Please try again.';
+      setError(msg);
+      if (/email not confirmed/i.test(msg)) {
+        setNeedsEmailConfirm(true);
+      }
     } finally {
       setLoading(false);
     }
@@ -122,11 +177,7 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
         <div className="flex items-center gap-1 bg-dark-900/80 p-1 rounded-xl border border-dark-border mb-6 w-fit">
           <button
             type="button"
-            onClick={() => {
-              setMode('signup');
-              setError('');
-              setNotice('');
-            }}
+            onClick={() => switchMode('signup')}
             className={`px-4 py-1.5 rounded-lg text-xs font-medium transition-colors ${
               mode === 'signup' ? 'bg-dark-600 text-white' : 'text-raygrey-200 hover:text-white'
             }`}
@@ -135,11 +186,7 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
           </button>
           <button
             type="button"
-            onClick={() => {
-              setMode('login');
-              setError('');
-              setNotice('');
-            }}
+            onClick={() => switchMode('login')}
             className={`px-4 py-1.5 rounded-lg text-xs font-medium transition-colors ${
               mode === 'login' ? 'bg-dark-600 text-white' : 'text-raygrey-200 hover:text-white'
             }`}
@@ -164,9 +211,23 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
         )}
 
         {error && (
-          <div className="mb-4 p-3 rounded-xl bg-primary-500/10 border border-primary-500/35 text-primary-200 text-xs flex items-start gap-2">
-            <AlertCircle size={15} className="text-primary-500 shrink-0 mt-0.5" />
-            <span>{error}</span>
+          <div className="mb-4 p-3 rounded-xl bg-primary-500/10 border border-primary-500/35 text-primary-200 text-xs space-y-2">
+            <div className="flex items-start gap-2">
+              <AlertCircle size={15} className="text-primary-500 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+            {needsEmailConfirm && (
+              <div className="pl-6 flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleResendConfirmation}
+                  disabled={resending}
+                  className="text-white underline hover:text-primary-200 disabled:opacity-50"
+                >
+                  {resending ? 'Sending...' : 'Resend confirmation email'}
+                </button>
+              </div>
+            )}
           </div>
         )}
 
@@ -217,13 +278,12 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
           {mode === 'signup' && (
             <div>
               <label className="block text-xs font-medium text-raygrey-200 mb-1.5">
-                Phone Number
+                Phone Number <span className="text-raygrey-300 font-normal">(optional)</span>
               </label>
               <div className="ray-card rounded-xl px-3 flex items-center focus-within:border-primary-500/50">
                 <Phone size={15} className="text-raygrey-300 mr-2.5 shrink-0" />
                 <input
                   type="tel"
-                  required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+91 98765 43210"
@@ -240,7 +300,7 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
             <div className="ray-card rounded-xl px-3 flex items-center focus-within:border-primary-500/50">
               <Lock size={15} className="text-raygrey-300 mr-2.5 shrink-0" />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 minLength={6}
                 value={password}
@@ -248,6 +308,15 @@ export default function AuthModal({ isOpen, initialMode = 'signup', onClose, onS
                 placeholder="At least 6 characters"
                 className="w-full py-2.5 bg-transparent text-white placeholder-raygrey-300 outline-none text-sm"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="ml-2 p-1 text-raygrey-300 hover:text-white transition-colors shrink-0"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                title={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+              </button>
             </div>
           </div>
 
