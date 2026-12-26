@@ -27,15 +27,20 @@ export default function LandingScreen({
       </div>
 
       {/* Minimal Centered Hero */}
-      <div className="relative z-10 w-full max-w-xl mx-auto flex flex-col items-center text-center">
-        {/* Pop-up Mark + SpeakCoach */}
+      <div className="relative z-10 w-full max-w-2xl mx-auto flex flex-col items-center text-center">
+        {/* Pop-up Mark + AI Speaking Coach Badge + Welcome to Sayable */}
         <div className="animate-hero-title-pop flex flex-col items-center">
-          <div className="mb-6">
+          <div className="mb-5">
             <BrandMark className="w-12 h-12 shadow-[0_10px_28px_rgba(232,63,111,0.22)] rounded-[14px]" />
           </div>
 
-          <h1 className="font-display text-5xl sm:text-7xl font-bold tracking-[-0.035em] text-[#18121E] dark:text-[#F8F4F9] leading-[1.02]">
-            SpeakCoach
+          <div className="mb-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-[#261C2E]/90 border border-[#18121E]/[0.06] dark:border-[#F8F4F9]/10 backdrop-blur-md shadow-sm text-xs font-medium text-[#18121E] dark:text-[#F8F4F9]">
+            <span className="w-2 h-2 rounded-full bg-gradient-to-r from-[#E83F6F] to-[#FFBF00]" />
+            <span>AI Speaking Coach</span>
+          </div>
+
+          <h1 className="font-display text-4xl sm:text-6xl font-bold tracking-[-0.035em] text-[#18121E] dark:text-[#F8F4F9] leading-[1.06]">
+            Welcome to Sayable.
           </h1>
         </div>
 

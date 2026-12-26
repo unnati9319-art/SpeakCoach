@@ -209,7 +209,7 @@ function App() {
             >
               <BrandMark className="w-8 h-8 sm:w-9 sm:h-9" />
               <span className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#18121E] dark:text-[#F8F4F9] hidden sm:inline">
-                SpeakCoach
+                Sayable
               </span>
             </button>
           </div>

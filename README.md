@@ -1,9 +1,9 @@
-# SpeakCoach
+# Sayable
 
-SpeakCoach is an AI-powered speaking practice coach. Pick or generate a topic, prepare with a quick scratchpad under a timer, speak naturally, and receive objective delivery metrics plus structured AI coaching.
+Sayable is an AI speaking coach built to improve spoken English fluency. Pick or generate a topic, prepare with a quick scratchpad under a timer, speak naturally, and receive objective delivery metrics plus structured AI coaching.
 
 ### 🚀 Live App
-**[Open SpeakCoach Live → https://unnati9319-art.github.io/SpeakCoach/](https://unnati9319-art.github.io/SpeakCoach/)**
+**[Open Sayable Live → https://unnati9319-art.github.io/SpeakCoach/](https://unnati9319-art.github.io/SpeakCoach/)**
 
 *(Works in Chrome, Brave, Edge, Firefox, and mobile browsers. Note: the backend runs on Render's free tier, so the very first request after ~15 minutes of inactivity may take 30–50 seconds to wake up.)*
 
