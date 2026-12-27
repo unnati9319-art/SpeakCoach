@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Sparkles, RefreshCw, ArrowRight, SlidersHorizontal } from 'lucide-react';
 import { apiUrl } from '../config/api';
 import { CURATED_TOPICS, pickRandomLocalTopic } from '../data/topics';
+import SpeakTimerPicker from './SpeakTimerPicker';
 
 function FloatingStageDecor() {
   return (
@@ -52,6 +53,7 @@ export default function TopicSelectionScreen({
   userName,
   prepTime = 60,
   speakTime = 60,
+  onChangeSpeakTime,
   difficulty = 'Medium',
   spotlight,
   setSpotlight,
@@ -137,6 +139,15 @@ export default function TopicSelectionScreen({
             {activeTopic.tip}
           </p>
         )}
+
+        {/* Speaker Timer Selector (1 to 20 minutes) */}
+        <div className="pt-1">
+          <SpeakTimerPicker
+            speakTime={speakTime}
+            onChangeSpeakTime={onChangeSpeakTime}
+            variant="stage"
+          />
+        </div>
 
         {/* Springy Animated Pill CTAs */}
         <div className="pt-3 flex flex-wrap items-center justify-center gap-3">

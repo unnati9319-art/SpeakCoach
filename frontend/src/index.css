@@ -214,3 +214,65 @@ html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(232, 63, 111, 0.40);
 }
+
+/* Custom Sunset Gold & Magenta range scrubber for 1-20 min timer */
+.speak-range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  outline: none;
+  background: linear-gradient(
+    90deg,
+    #E83F6F 0%,
+    #FFBF00 var(--slider-progress, 0%),
+    rgba(24, 18, 30, 0.12) var(--slider-progress, 0%),
+    rgba(24, 18, 30, 0.12) 100%
+  );
+}
+
+html.dark .speak-range-slider {
+  background: linear-gradient(
+    90deg,
+    #E83F6F 0%,
+    #FFBF00 var(--slider-progress, 0%),
+    rgba(248, 244, 249, 0.16) var(--slider-progress, 0%),
+    rgba(248, 244, 249, 0.16) 100%
+  );
+}
+
+.speak-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #F8F4F9;
+  border: 3px solid #E83F6F;
+  box-shadow: 0 3px 10px rgba(232, 63, 111, 0.35);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.speak-range-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+  box-shadow: 0 4px 14px rgba(232, 63, 111, 0.5);
+}
+
+.speak-range-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #F8F4F9;
+  border: 3px solid #E83F6F;
+  box-shadow: 0 3px 10px rgba(232, 63, 111, 0.35);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.no-spinner::-webkit-inner-spin-button,
+.no-spinner::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.no-spinner {
+  -moz-appearance: textfield;
+}

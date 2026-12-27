@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Lightbulb, ArrowLeft, Play } from 'lucide-react';
+import SpeakTimerPicker from './SpeakTimerPicker';
 
 function formatClock(totalSeconds) {
   const safe = Math.max(0, totalSeconds);
@@ -12,6 +13,8 @@ export default function PreparationScreen({
   topic,
   topicMeta,
   prepTime,
+  speakTime = 60,
+  onChangeSpeakTime,
   prepNotes,
   setPrepNotes,
   onComplete,
@@ -62,8 +65,8 @@ export default function PreparationScreen({
   const isUrgent = timeLeft <= 10;
 
   return (
-    <div className="flex-grow flex items-center justify-center animate-fade-in-up -mt-10 py-6">
-      <div className="w-full max-w-3xl mx-auto space-y-7">
+    <div className="flex-grow flex items-center justify-center animate-fade-in-up -mt-6 py-3">
+      <div className="w-full max-w-3xl mx-auto space-y-4">
         <div className="text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 dark:bg-[#261C2E]/90 border border-[#18121E]/[0.06] dark:border-[#F8F4F9]/10 backdrop-blur-md shadow-sm text-xs font-medium text-[#18121E] dark:text-[#F8F4F9]">
             <span className="w-2 h-2 rounded-full bg-gradient-to-r from-[#E83F6F] to-[#FFBF00]" />
@@ -112,6 +115,13 @@ export default function PreparationScreen({
           </div>
         </div>
 
+        {/* Adjustable Speak Goal Timer (1-20 min) */}
+        <SpeakTimerPicker
+          speakTime={speakTime}
+          onChangeSpeakTime={onChangeSpeakTime}
+          variant="compact"
+        />
+
         {/* Frosted Muted Eggplant / Warm Pearl Cue Notes Pad */}
         <div className="soft-panel rounded-3xl p-5 sm:p-6 space-y-3 relative overflow-hidden">
           <div className="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full bg-[#E83F6F]/12 blur-2xl" />
@@ -124,7 +134,7 @@ export default function PreparationScreen({
           <textarea
             value={prepNotes}
             onChange={(e) => setPrepNotes(e.target.value)}
-            rows={4}
+            rows={3}
             placeholder={'Point: Your main thought in 1 sentence\nReason & Example: One concrete story\nWrap: Closing line'}
             className="relative z-10 w-full bg-transparent text-[#18121E] dark:text-[#F8F4F9] placeholder-[#9B8CA8] dark:placeholder-[#F8F4F9]/40 outline-none text-sm sm:text-base leading-relaxed resize-none"
             autoFocus

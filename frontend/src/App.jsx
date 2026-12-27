@@ -9,6 +9,7 @@ import FeedbackScreen from './components/FeedbackScreen';
 import HistoryScreen from './components/HistoryScreen';
 import AuthModal from './components/AuthModal';
 import BrandMark from './components/BrandMark';
+import { clampSpeakSeconds } from './components/SpeakTimerPicker';
 import { supabase, isSupabaseConfigured } from './config/supabase';
 import { pickRandomLocalTopic } from './data/topics';
 
@@ -143,11 +144,15 @@ function App() {
     setNavState({ stack: ['landing'], index: 0 });
   };
 
+  const handleSpeakTimeChange = useCallback((nextSeconds) => {
+    setSpeakTime(clampSpeakSeconds(nextSeconds));
+  }, []);
+
   const handleSelectTopic = (topic, options) => {
     setSelectedTopic(topic);
     setTopicMeta(options?.meta || null);
     setPrepTime(options?.prepTime ?? prepTime);
-    setSpeakTime(options?.speakTime ?? speakTime);
+    setSpeakTime(clampSpeakSeconds(options?.speakTime ?? speakTime));
     setPrepNotes('');
     setRecordingResult(null);
     goToScreen('prep');
@@ -208,7 +213,7 @@ function App() {
               className="flex items-center gap-2.5 text-left group btn-spring pl-1"
             >
               <BrandMark className="w-8 h-8 sm:w-9 sm:h-9" />
-              <span className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#18121E] dark:text-[#F8F4F9] hidden sm:inline">
+              <span className="font-royal italic font-bold text-xl sm:text-2xl tracking-[0.015em] text-[#18121E] dark:text-[#F8F4F9] hidden sm:inline pr-0.5">
                 Sayable
               </span>
             </button>
@@ -341,6 +346,7 @@ function App() {
             userName={userName || 'Speaker'}
             prepTime={prepTime}
             speakTime={speakTime}
+            onChangeSpeakTime={handleSpeakTimeChange}
             difficulty={difficulty}
             spotlight={spotlight}
             setSpotlight={setSpotlight}
@@ -383,6 +389,8 @@ function App() {
               topic={selectedTopic}
               topicMeta={topicMeta}
               prepTime={prepTime}
+              speakTime={speakTime}
+              onChangeSpeakTime={handleSpeakTimeChange}
               prepNotes={prepNotes}
               setPrepNotes={setPrepNotes}
               onBack={handleNavBack}
