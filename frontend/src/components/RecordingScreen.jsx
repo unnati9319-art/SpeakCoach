@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Square, Clock, StickyNote, ChevronDown, ChevronUp, Mic } from 'lucide-react';
+import CoachVisual from './CoachVisual';
 
 const VAD_SAMPLE_INTERVAL_MS = 50;
 const MIN_PAUSE_MS = 600;
@@ -34,6 +35,7 @@ export default function RecordingScreen({
   const [isPreparingMic, setIsPreparingMic] = useState(true);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [voiceDetected, setVoiceDetected] = useState(false);
+  const [liveEnergy, setLiveEnergy] = useState(0);
   const [livePauseCount, setLivePauseCount] = useState(0);
   const [showNotes, setShowNotes] = useState(Boolean(prepNotes.trim()));
   const [error, setError] = useState(null);
@@ -122,6 +124,7 @@ export default function RecordingScreen({
     if (hasCompletedRef.current || isStoppingRef.current) return;
     isStoppingRef.current = true;
     setIsRecording(false);
+    setLiveEnergy(0);
 
     const recorder = mediaRecorderRef.current;
     if (recorder && recorder.state !== 'inactive') {
@@ -160,7 +163,7 @@ export default function RecordingScreen({
     const canvas = canvasRef.current;
     const analyser = analyserRef.current;
     const freqData = new Uint8Array(analyser.frequencyBinCount);
-    const smoothed = new Float32Array(42);
+    const smoothed = new Float32Array(46);
 
     const drawFrame = () => {
       const rect = canvas.getBoundingClientRect();
@@ -185,9 +188,9 @@ export default function RecordingScreen({
       const centerY = height / 2;
 
       const grad = ctx.createLinearGradient(0, 0, width, 0);
-      grad.addColorStop(0, '#E83F6F');
-      grad.addColorStop(0.5, '#FFBF00');
-      grad.addColorStop(1, '#E83F6F');
+      grad.addColorStop(0, '#8B5CF6');
+      grad.addColorStop(0.5, '#E83F6F');
+      grad.addColorStop(1, '#FFBF00');
 
       for (let i = 0; i < barCount; i++) {
         const distFromCenter = Math.abs(i - (barCount - 1) / 2) / ((barCount - 1) / 2);
@@ -198,8 +201,8 @@ export default function RecordingScreen({
         const target = freqData[binIndex] / 255;
         smoothed[i] = smoothed[i] * 0.72 + target * 0.28;
 
-        const amp = Math.max(0.06, smoothed[i]);
-        const barHeight = Math.max(5 * dpr, amp * (height * 0.85));
+        const amp = Math.max(0.08, smoothed[i]);
+        const barHeight = Math.max(6 * dpr, amp * (height * 0.88));
         const x = i * (barWidth + gap);
         const y = centerY - barHeight / 2;
 
@@ -238,6 +241,7 @@ export default function RecordingScreen({
       setElapsedSeconds(0);
       setLivePauseCount(0);
       setVoiceDetected(false);
+      setLiveEnergy(0);
       chunksRef.current = [];
       hasCompletedRef.current = false;
       isStoppingRef.current = false;
@@ -285,6 +289,7 @@ export default function RecordingScreen({
           pauses: [],
         };
 
+        let sampleTick = 0;
         vadIntervalRef.current = setInterval(() => {
           analyser.getByteTimeDomainData(timeData);
 
@@ -294,6 +299,11 @@ export default function RecordingScreen({
             sumSquares += normalized * normalized;
           }
           const rms = Math.sqrt(sumSquares / timeData.length);
+
+          sampleTick += 1;
+          if (sampleTick % 2 === 0) {
+            setLiveEnergy(Math.min(1, rms * 10));
+          }
 
           const now = Date.now();
           const vad = vadStateRef.current;
@@ -408,10 +418,10 @@ export default function RecordingScreen({
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center flex-grow text-center animate-fade-in-up">
-        <div className="bg-coral-100 dark:bg-coral-500/15 text-coral-500 dark:text-coral-400 p-6 rounded-3xl mb-6 max-w-md">
-          <p className="text-base font-medium leading-relaxed">{error}</p>
-        </div>
+      <div className="flex flex-col items-center justify-center flex-grow text-center animate-fade-in-up space-y-6">
+        <p className="text-base sm:text-lg font-medium text-[#E83F6F] max-w-md leading-relaxed">
+          {error}
+        </p>
         <div className="flex gap-3">
           {onBack && (
             <button type="button" onClick={onBack} className="btn-soft px-6 py-3 text-sm">
@@ -433,41 +443,56 @@ export default function RecordingScreen({
     ? Math.min(100, (elapsedSeconds / speakTime) * 100)
     : 0;
 
+  const statusText = isPreparingMic
+    ? 'Connecting microphone...'
+    : voiceDetected
+      ? 'Coach is listening'
+      : 'Start speaking whenever ready';
+
   return (
-    <div className="flex-grow flex flex-col justify-center animate-fade-in-up max-w-3xl w-full mx-auto -mt-10 py-6 space-y-7">
-      <div className="text-center space-y-4">
-        <div className="flex items-center justify-center gap-2.5">
-          {isRecording && (
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 dark:bg-[#261C2E]/90 border border-[#18121E]/[0.06] dark:border-[#F8F4F9]/10 backdrop-blur-md shadow-sm text-[#E83F6F] text-xs font-semibold">
-              <span className="relative flex h-2 w-2">
+    <div className="flex-grow flex flex-col justify-center animate-fade-in-up max-w-3xl w-full mx-auto -mt-8 py-4 space-y-6">
+      {/* Top Status & Timer Ribbon — Open Typography, Zero Boxes */}
+      <div className="text-center space-y-3">
+        <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-medium">
+          <span className="inline-flex items-center gap-2 text-[#E83F6F] font-semibold">
+            {isRecording && (
+              <span className="relative flex h-2.5 w-2.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E83F6F] opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#E83F6F]" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#E83F6F]" />
               </span>
-              Recording
-            </span>
-          )}
+            )}
+            <span>{statusText}</span>
+          </span>
+
+          <span className="opacity-30">·</span>
 
           <span
-            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full backdrop-blur-md shadow-sm text-xs font-mono font-semibold tabular-nums border ${
-              isNearEnd
-                ? 'bg-[#E83F6F]/15 border-[#E83F6F]/40 text-[#E83F6F]'
-                : 'bg-white/80 dark:bg-[#261C2E]/90 border-[#18121E]/[0.06] dark:border-[#F8F4F9]/10 text-[#18121E] dark:text-[#FFBF00]'
+            className={`inline-flex items-center gap-1.5 font-mono font-semibold tabular-nums ${
+              isNearEnd ? 'text-[#E83F6F]' : 'text-[#18121E] dark:text-[#FFBF00]'
             }`}
           >
-            <Clock size={13} />
+            <Clock size={14} />
             {hasTimeLimit ? formatClock(remainingSeconds) : formatClock(elapsedSeconds)}
+          </span>
+
+          <span className="opacity-30">·</span>
+
+          <span className="font-mono text-[#6C5B7D] dark:text-[#B8A9C9]">
+            {livePauseCount} {livePauseCount === 1 ? 'pause' : 'pauses'}
           </span>
         </div>
 
-        <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.035em] text-[#18121E] dark:text-[#F8F4F9] leading-snug">
+        <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-[#18121E] dark:text-[#FFF9F5] leading-snug">
           “{topic}”
         </h1>
 
         {hasTimeLimit && (
-          <div className="max-w-xs mx-auto h-1.5 rounded-full bg-white/75 dark:bg-[#261C2E] backdrop-blur-sm overflow-hidden">
+          <div className="max-w-xs mx-auto h-1 rounded-full bg-[#18121E]/[0.08] dark:bg-white/[0.1] overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-1000 ease-linear ${
-                isNearEnd ? 'bg-[#E83F6F]' : 'bg-gradient-to-r from-[#E83F6F] to-[#FFBF00]'
+                isNearEnd
+                  ? 'bg-[#E83F6F]'
+                  : 'bg-gradient-to-r from-[#8B5CF6] via-[#E83F6F] to-[#FFBF00]'
               }`}
               style={{ width: `${progressPercent}%` }}
             />
@@ -475,65 +500,57 @@ export default function RecordingScreen({
         )}
       </div>
 
-      {prepNotes.trim() && (
-        <div className="soft-panel rounded-2xl overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setShowNotes((prev) => !prev)}
-            className="w-full flex items-center justify-between px-5 py-3 text-xs font-semibold text-[#3B2E46] dark:text-[#F8F4F9]/85 hover:text-[#18121E] dark:hover:text-[#F8F4F9] transition-colors"
-          >
-            <span className="flex items-center gap-2">
-              <StickyNote size={14} className="text-[#FFBF00]" />
-              Your Notes
-            </span>
-            {showNotes ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-          </button>
-          {showNotes && (
-            <p className="px-5 pb-4 text-sm text-[#3B2E46] dark:text-[#F8F4F9]/80 whitespace-pre-wrap leading-relaxed">
-              {prepNotes}
-            </p>
-          )}
-        </div>
-      )}
-
-      <div className="soft-panel rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center min-h-[210px] space-y-4 relative overflow-hidden">
-        <div
-          className={`pointer-events-none absolute inset-0 transition-opacity duration-500 bg-gradient-to-r from-[#E83F6F]/10 via-transparent to-[#FFBF00]/10 ${
-            voiceDetected ? 'opacity-100' : 'opacity-45'
-          }`}
+      {/* Central Live AI Companion + Open-Air Audio Wave (Zero Boxed Enclosure) */}
+      <div className="flex flex-col items-center justify-center space-y-4 py-2">
+        <CoachVisual
+          mode="live"
+          isPreparing={isPreparingMic}
+          isListening={isRecording && voiceDetected}
+          energy={liveEnergy}
         />
+
         {isPreparingMic ? (
-          <div className="relative z-10 flex flex-col items-center gap-2.5 text-[#6D5E79] dark:text-[#F8F4F9]/70">
-            <Mic size={24} className="text-[#E83F6F] animate-pulse" />
-            <p className="text-sm font-medium">Connecting microphone...</p>
+          <div className="flex items-center gap-2 text-sm text-[#5E4D6E] dark:text-[#B8A9C9]">
+            <Mic size={16} className="text-[#8B5CF6] animate-pulse" />
+            <span>Opening your microphone...</span>
           </div>
         ) : (
-          <div className="relative z-10 w-full flex flex-col items-center space-y-4">
-            <div className="w-full max-w-lg h-24 flex items-center justify-center">
-              <canvas ref={canvasRef} className="w-full h-full block" />
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-[#6D5E79] dark:text-[#F8F4F9]/70">
-              <span className="font-medium text-[#18121E] dark:text-[#F8F4F9]">
-                {voiceDetected ? 'Listening clearly' : 'Start speaking whenever ready'}
-              </span>
-              <span>·</span>
-              <span className="font-mono text-[#FFBF00]">Pauses detected: {livePauseCount}</span>
-            </div>
+          <div className="w-full max-w-xl h-20 flex items-center justify-center px-2">
+            <canvas ref={canvasRef} className="w-full h-full block" />
           </div>
         )}
       </div>
 
-      <div className="flex justify-center">
+      {/* Primary Finish & Analyze Control */}
+      <div className="flex flex-col items-center gap-4">
         <button
           type="button"
           onClick={stopAndFinish}
           disabled={isPreparingMic}
-          className="btn-dark px-8 py-3.5 text-sm sm:text-base inline-flex items-center gap-2.5 disabled:opacity-50"
+          className="btn-dark px-8 py-4 text-sm sm:text-base inline-flex items-center gap-3 disabled:opacity-50"
         >
-          <Square size={14} fill="currentColor" className="text-[#FFBF00]" />
-          <span>Stop &amp; Analyze</span>
+          <Square size={15} fill="currentColor" className="text-[#FFBF00]" />
+          <span>Finish &amp; Get Coach Feedback</span>
         </button>
+
+        {prepNotes.trim() && (
+          <div className="w-full max-w-lg text-center">
+            <button
+              type="button"
+              onClick={() => setShowNotes((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6C5B7D] dark:text-[#B8A9C9] hover:text-[#18121E] dark:hover:text-[#FFF9F5] transition-colors"
+            >
+              <StickyNote size={13} className="text-[#F97316] dark:text-[#FFBF00]" />
+              <span>{showNotes ? 'Hide cue notes' : 'Peek at cue notes'}</span>
+              {showNotes ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </button>
+            {showNotes && (
+              <p className="mt-2.5 px-5 py-3.5 rounded-2xl bg-white/55 dark:bg-[#241A2E]/60 backdrop-blur-md text-xs sm:text-sm text-[#3D2F4C] dark:text-[#FFF9F5]/85 whitespace-pre-wrap leading-relaxed text-left">
+                {prepNotes}
+              </p>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

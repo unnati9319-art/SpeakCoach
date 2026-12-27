@@ -1,5 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, Sparkles, RefreshCw } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Sparkles,
+  RefreshCw,
+  MessageSquarePlus,
+} from 'lucide-react';
 import { apiUrl } from '../config/api';
 import {
   TOPIC_CATEGORIES,
@@ -9,43 +16,14 @@ import {
 
 const PAGE_SIZE = 8;
 
-function SubtleStageAccents() {
-  return (
-    <div className="pointer-events-none hidden xl:block absolute inset-0 max-w-7xl mx-auto select-none">
-      {/* Left Hot Magenta accent */}
-      <svg
-        viewBox="0 0 110 110"
-        className="absolute left-6 top-1/3 w-20 h-20 opacity-90 animate-float-slow drop-shadow-[0_12px_24px_rgba(232,63,111,0.24)]"
-      >
-        <rect x="14" y="16" width="76" height="72" rx="26" fill="#E83F6F" />
-        <circle cx="42" cy="49" r="5" fill="#F8F4F9" />
-        <circle cx="62" cy="49" r="5" fill="#F8F4F9" />
-        <path
-          d="M44 62c4 5 12 5 16 0"
-          stroke="#F8F4F9"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-          fill="none"
-        />
-      </svg>
-
-      {/* Right Sunset Gold accent */}
-      <svg
-        viewBox="0 0 56 56"
-        className="absolute right-8 top-1/3 w-16 h-16 opacity-90 animate-float-reverse drop-shadow-[0_12px_24px_rgba(255,191,0,0.25)]"
-      >
-        <circle cx="28" cy="28" r="24" fill="#FFBF00" />
-        <path
-          d="M21 29v-2M25.5 33V23M30.5 35V21M35 30v-4"
-          stroke="#18121E"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-        />
-      </svg>
-      <div className="absolute right-16 bottom-1/4 w-7 h-7 rounded-full border-[5px] border-[#E83F6F]/85 animate-float-slow" />
-    </div>
-  );
-}
+const CATEGORY_ACCENTS = {
+  All: 'bg-gradient-to-r from-[#8B5CF6] to-[#E83F6F]',
+  Impromptu: 'bg-[#E83F6F]',
+  Interview: 'bg-[#8B5CF6]',
+  Storytelling: 'bg-[#F97316]',
+  Opinion: 'bg-[#FFBF00]',
+  'Explain Simply': 'bg-[#FB7185]',
+};
 
 export default function TopicBrowserScreen({
   prepTime = 60,
@@ -53,6 +31,7 @@ export default function TopicBrowserScreen({
   onSelect,
 }) {
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [customTopic, setCustomTopic] = useState('');
   const [page, setPage] = useState(0);
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -107,142 +86,179 @@ export default function TopicBrowserScreen({
     }
   };
 
+  const handleCustomSubmit = (e) => {
+    e.preventDefault();
+    const cleaned = customTopic.trim();
+    if (!cleaned) return;
+    launchTopic({
+      topic: cleaned,
+      category: 'Custom',
+      tip: 'Open clearly with your point, back it up with one story, and finish smoothly.',
+      source: 'custom',
+    });
+  };
+
   return (
-    <section className="relative flex-grow flex flex-col items-center justify-center -mt-20 pt-24 pb-10 px-5 sm:px-8 animate-fade-in-up overflow-hidden">
-      <SubtleStageAccents />
+    <section className="relative flex-grow flex flex-col items-center justify-center -mt-20 pt-24 pb-10 px-5 sm:px-10 animate-fade-in-up overflow-hidden">
+      <div className="relative z-10 w-full max-w-5xl mx-auto space-y-7">
+        {/* Editorial Header Row + Custom Topic Launcher */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
+          <div className="space-y-2">
+            <p className="font-mono text-xs uppercase tracking-wider text-[#7C3AED] dark:text-[#C4B5FD]">
+              {selectedCategory} · {filteredTopics.length} prompts
+            </p>
+            <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.035em] text-[#18121E] dark:text-[#FFF9F5] leading-[1.06]">
+              Explore Conversations.
+            </h1>
+            <p className="text-sm sm:text-base text-[#5E4D6E] dark:text-[#B8A9C9]">
+              Tap any idea to begin, write your own, or let AI craft one.
+            </p>
+          </div>
 
-      <div className="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center space-y-6">
-        {/* Centered Header Stack matching "Hello, Aditya." */}
-        <div className="text-center space-y-3 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-[#261C2E]/90 border border-[#18121E]/[0.06] dark:border-[#F8F4F9]/10 backdrop-blur-md text-xs font-medium text-[#18121E] dark:text-[#F8F4F9] shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-gradient-to-r from-[#E83F6F] to-[#FFBF00]" />
-            <span>{selectedCategory}</span>
-            <span className="text-[#9B8CA8] dark:text-[#F8F4F9]/40">·</span>
-            <span className="text-[#6D5E79] dark:text-[#F8F4F9]/75">
-              {filteredTopics.length} prompts
+          <button
+            type="button"
+            onClick={handleGenerateAndLaunch}
+            disabled={isGenerating}
+            className="btn-dark px-6 py-3 text-sm sm:text-base inline-flex items-center gap-2 disabled:opacity-60 self-start md:self-auto group shrink-0"
+          >
+            {isGenerating ? (
+              <RefreshCw size={15} className="animate-spin" />
+            ) : (
+              <Sparkles
+                size={15}
+                className="text-[#FFBF00] transition-transform duration-200 group-hover:rotate-12"
+              />
+            )}
+            <span>
+              {isGenerating
+                ? 'Creating...'
+                : `AI ${selectedCategory === 'All' ? 'Surprise' : selectedCategory} Topic`}
             </span>
+          </button>
+        </div>
+
+        {/* Custom Topic Input + Category Collection Pills */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            {TOPIC_CATEGORIES.map((category) => {
+              const isSelected = selectedCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => setSelectedCategory(category)}
+                  className={`btn-spring inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-medium ${
+                    isSelected
+                      ? 'bg-[#18121E] text-[#FFF9F5] dark:bg-[#FFF9F5] dark:text-[#18121E] shadow-sm'
+                      : 'bg-[#18121E]/[0.05] dark:bg-white/[0.06] text-[#5E4D6E] dark:text-[#B8A9C9] hover:text-[#18121E] dark:hover:text-[#FFF9F5]'
+                  }`}
+                >
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      CATEGORY_ACCENTS[category] || CATEGORY_ACCENTS.All
+                    }`}
+                  />
+                  <span>{category}</span>
+                </button>
+              );
+            })}
           </div>
 
-          <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.035em] text-[#18121E] dark:text-[#F8F4F9] leading-[1.06]">
-            Explore Topics.
-          </h1>
-
-          <p className="text-sm sm:text-base text-[#6D5E79] dark:text-[#F8F4F9]/70 max-w-xl mx-auto">
-            Tap any conversation starter below, or let AI spark a fresh one.
-          </p>
-
-          <div className="pt-1">
+          <form
+            onSubmit={handleCustomSubmit}
+            className="flex items-center gap-2 bg-white/75 dark:bg-[#241A2E]/80 backdrop-blur-md p-1 rounded-full shadow-[0_6px_22px_rgba(24,18,30,0.04)] focus-within:ring-2 focus-within:ring-[#8B5CF6]/40 w-full lg:w-80 shrink-0"
+          >
+            <MessageSquarePlus size={15} className="text-[#E83F6F] ml-3 shrink-0" />
+            <input
+              type="text"
+              value={customTopic}
+              onChange={(e) => setCustomTopic(e.target.value)}
+              placeholder="Write custom topic..."
+              className="flex-grow min-w-0 py-2 bg-transparent text-xs sm:text-sm text-[#18121E] dark:text-[#FFF9F5] placeholder-[#9886AA] outline-none"
+            />
             <button
-              type="button"
-              onClick={handleGenerateAndLaunch}
-              disabled={isGenerating}
-              className="btn-dark px-6 py-3 text-sm sm:text-base inline-flex items-center gap-2 disabled:opacity-60 group"
+              type="submit"
+              disabled={!customTopic.trim()}
+              className="btn-spring px-3.5 py-1.5 rounded-full bg-[#18121E] dark:bg-[#FFF9F5] text-[#FFF9F5] dark:text-[#18121E] text-xs font-semibold shrink-0 disabled:opacity-35"
             >
-              {isGenerating ? (
-                <RefreshCw size={15} className="animate-spin" />
-              ) : (
-                <Sparkles
-                  size={15}
-                  className="text-[#FFBF00] transition-transform duration-200 group-hover:rotate-12"
-                />
-              )}
-              <span>
-                {isGenerating
-                  ? 'Creating...'
-                  : `Generate ${selectedCategory === 'All' ? 'AI' : selectedCategory} Topic`}
-              </span>
+              Start
             </button>
-          </div>
+          </form>
         </div>
 
-        {/* Clean Category Filter Pills in Sunset Gold & Magenta */}
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          {TOPIC_CATEGORIES.map((category) => {
-            const isSelected = selectedCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                onClick={() => setSelectedCategory(category)}
-                className={`btn-spring px-4 py-2 rounded-full text-xs sm:text-sm font-medium ${
-                  isSelected
-                    ? 'bg-[#FFBF00] text-[#18121E] font-semibold shadow-[0_8px_20px_rgba(255,191,0,0.28)]'
-                    : 'bg-white/80 dark:bg-[#261C2E]/85 backdrop-blur-md text-[#3B2E46] dark:text-[#F8F4F9]/85 hover:bg-white dark:hover:bg-[#32253C] border border-[#18121E]/[0.06] dark:border-[#F8F4F9]/10 shadow-sm'
-                }`}
-              >
-                {category}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Clean Symmetrical 2-Column Muted Eggplant / Warm Pearl Prompt Cards */}
-        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {/* Open 2-Column Editorial Topic Rows — Avoid Box Walls & Repetitive Borders */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 divide-y divide-[#18121E]/[0.07] dark:divide-white/[0.08] md:divide-y-0">
           {visibleTopics.map((item, idx) => (
             <button
               key={`${item.category}-${safePage}-${idx}`}
               type="button"
               onClick={() => launchTopic(item)}
-              className="btn-spring group soft-panel flex items-center justify-between gap-3.5 px-5 py-4 rounded-2xl hover:border-[#E83F6F]/45 dark:hover:border-[#E83F6F]/45 hover:bg-gradient-to-r hover:from-[#FCE7EE]/70 hover:to-[#FFF6D6]/60 dark:hover:from-[#E83F6F]/15 dark:hover:to-[#FFBF00]/10 text-left"
+              className="group flex items-center justify-between gap-4 py-4 px-3 -mx-3 rounded-2xl md:border-b md:border-[#18121E]/[0.07] md:dark:border-white/[0.08] hover:bg-gradient-to-r hover:from-[#8B5CF6]/[0.08] hover:to-[#E83F6F]/[0.05] text-left transition-all"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="w-2 h-2 rounded-full bg-gradient-to-br from-[#E83F6F] to-[#FFBF00] shrink-0" />
+              <div className="flex items-start gap-3 min-w-0">
+                <span
+                  className={`w-2 h-2 rounded-full mt-2 shrink-0 ${
+                    CATEGORY_ACCENTS[item.category] || CATEGORY_ACCENTS.All
+                  }`}
+                />
                 <div className="min-w-0">
-                  <p className="text-sm sm:text-base font-medium text-[#18121E] dark:text-[#F8F4F9] leading-snug">
+                  <p className="font-display text-base sm:text-lg font-semibold text-[#18121E] dark:text-[#FFF9F5] group-hover:text-[#7C3AED] dark:group-hover:text-[#FFBF00] leading-snug transition-colors">
                     {item.topic}
                   </p>
-                  <p className="text-xs text-[#6D5E79] dark:text-[#F8F4F9]/60 mt-0.5">
-                    {item.category}
+                  <p className="text-xs text-[#8D7B9E] dark:text-[#B8A9C9]/70 mt-1 line-clamp-1">
+                    {item.category} · {item.tip}
                   </p>
                 </div>
               </div>
 
               <ArrowRight
                 size={16}
-                className="text-[#9B8CA8] dark:text-[#F8F4F9]/45 group-hover:text-[#E83F6F] dark:group-hover:text-[#FFBF00] group-hover:translate-x-1 transition-all shrink-0"
+                className="text-[#9886AA] dark:text-[#B8A9C9]/50 group-hover:text-[#E83F6F] dark:group-hover:text-[#FFBF00] group-hover:translate-x-1 transition-all shrink-0"
               />
             </button>
           ))}
         </div>
 
-        {/* Compact Pagination When Category Has > 8 Topics */}
+        {/* Clean Borderless Pagination */}
         {totalPages > 1 && (
-          <div className="inline-flex items-center gap-2 bg-white/80 dark:bg-[#261C2E]/90 border border-[#18121E]/[0.06] dark:border-[#F8F4F9]/10 backdrop-blur-md px-2.5 py-1.5 rounded-full shadow-sm">
-            <button
-              type="button"
-              onClick={() => setPage((p) => Math.max(0, p - 1))}
-              disabled={safePage === 0}
-              aria-label="Previous prompt page"
-              className="btn-spring p-1.5 rounded-full text-[#3B2E46] dark:text-[#F8F4F9] hover:bg-[#F1EAF5] dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft size={16} />
-            </button>
+          <div className="flex justify-center pt-1">
+            <div className="inline-flex items-center gap-2 bg-[#18121E]/[0.05] dark:bg-white/[0.07] px-2.5 py-1.5 rounded-full">
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                disabled={safePage === 0}
+                aria-label="Previous prompt page"
+                className="btn-spring p-1.5 rounded-full text-[#3D2F4C] dark:text-[#FFF9F5] hover:bg-white/60 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed"
+              >
+                <ChevronLeft size={16} />
+              </button>
 
-            <div className="flex items-center gap-1.5 px-1">
-              {Array.from({ length: totalPages }).map((_, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setPage(idx)}
-                  aria-label={`Prompt page ${idx + 1}`}
-                  className={`h-2 rounded-full transition-all ${
-                    safePage === idx
-                      ? 'w-5 bg-[#E83F6F]'
-                      : 'w-2 bg-[#9B8CA8]/50 dark:bg-[#F8F4F9]/30 hover:bg-[#FFBF00]'
-                  }`}
-                />
-              ))}
+              <div className="flex items-center gap-1.5 px-1">
+                {Array.from({ length: totalPages }).map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setPage(idx)}
+                    aria-label={`Prompt page ${idx + 1}`}
+                    className={`h-2 rounded-full transition-all ${
+                      safePage === idx
+                        ? 'w-5 bg-gradient-to-r from-[#8B5CF6] to-[#E83F6F]'
+                        : 'w-2 bg-[#9886AA]/45 dark:bg-white/25 hover:bg-[#FFBF00]'
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                disabled={safePage >= totalPages - 1}
+                aria-label="Next prompt page"
+                className="btn-spring p-1.5 rounded-full text-[#3D2F4C] dark:text-[#FFF9F5] hover:bg-white/60 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed"
+              >
+                <ChevronRight size={16} />
+              </button>
             </div>
-
-            <button
-              type="button"
-              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-              disabled={safePage >= totalPages - 1}
-              aria-label="Next prompt page"
-              className="btn-spring p-1.5 rounded-full text-[#3B2E46] dark:text-[#F8F4F9] hover:bg-[#F1EAF5] dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed"
-            >
-              <ChevronRight size={16} />
-            </button>
           </div>
         )}
       </div>

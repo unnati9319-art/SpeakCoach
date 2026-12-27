@@ -1,53 +1,28 @@
-import React, { useState } from 'react';
-import { Sparkles, RefreshCw, ArrowRight, SlidersHorizontal } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import {
+  Sparkles,
+  RefreshCw,
+  ArrowRight,
+  Compass,
+  Lightbulb,
+  MessageSquarePlus,
+} from 'lucide-react';
 import { apiUrl } from '../config/api';
-import { CURATED_TOPICS, pickRandomLocalTopic } from '../data/topics';
+import {
+  TOPIC_CATEGORIES,
+  CURATED_TOPICS,
+  pickRandomLocalTopic,
+} from '../data/topics';
 import SpeakTimerPicker from './SpeakTimerPicker';
 
-function FloatingStageDecor() {
-  return (
-    <>
-      {/* Left Playful Vector Shapes (Hot Magenta + Sunset Gold palette) */}
-      <div className="pointer-events-none hidden md:block absolute left-0 lg:left-4 xl:left-8 top-1/2 -translate-y-1/2 w-40 lg:w-52 h-64 select-none">
-        <div className="absolute left-8 top-6 w-24 lg:w-28 h-24 lg:h-28 rounded-full bg-white/55 dark:bg-[#261C2E]/80 backdrop-blur-sm animate-float-reverse" />
-        <svg
-          viewBox="0 0 110 110"
-          className="absolute left-2 lg:left-4 top-12 w-24 lg:w-28 h-24 lg:h-28 animate-float-slow drop-shadow-[0_12px_24px_rgba(232,63,111,0.28)]"
-        >
-          <rect x="14" y="16" width="76" height="72" rx="26" fill="#E83F6F" />
-          <circle cx="42" cy="49" r="5" fill="#F8F4F9" />
-          <circle cx="62" cy="49" r="5" fill="#F8F4F9" />
-          <path
-            d="M44 62c4 5 12 5 16 0"
-            stroke="#F8F4F9"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            fill="none"
-          />
-        </svg>
-        <div className="absolute left-24 lg:left-28 top-44 w-5 lg:w-6 h-5 lg:h-6 rounded-full bg-[#FFBF00] shadow-[0_0_16px_rgba(255,191,0,0.45)] animate-float-slow" />
-      </div>
-
-      {/* Right Playful Vector Shapes */}
-      <div className="pointer-events-none hidden md:block absolute right-0 lg:right-4 xl:right-8 top-1/2 -translate-y-1/2 w-40 lg:w-52 h-64 select-none">
-        <div className="absolute right-8 top-10 w-20 lg:w-24 h-20 lg:h-24 rounded-full bg-white/55 dark:bg-[#261C2E]/80 backdrop-blur-sm animate-float-slow" />
-        <svg
-          viewBox="0 0 56 56"
-          className="absolute right-12 lg:right-14 top-20 w-14 lg:w-16 h-14 lg:h-16 animate-float-reverse drop-shadow-[0_12px_24px_rgba(255,191,0,0.28)]"
-        >
-          <circle cx="28" cy="28" r="24" fill="#FFBF00" />
-          <path
-            d="M21 29v-2M25.5 33V23M30.5 35V21M35 30v-4"
-            stroke="#18121E"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-          />
-        </svg>
-        <div className="absolute right-4 lg:right-6 top-44 w-7 lg:w-8 h-7 lg:h-8 rounded-full border-[5px] border-[#E83F6F] animate-float-slow" />
-      </div>
-    </>
-  );
-}
+const CATEGORY_VIBE_DOTS = {
+  All: 'bg-gradient-to-r from-[#8B5CF6] to-[#E83F6F]',
+  Impromptu: 'bg-[#E83F6F]',
+  Interview: 'bg-[#8B5CF6]',
+  Storytelling: 'bg-[#F97316]',
+  Opinion: 'bg-[#FFBF00]',
+  'Explain Simply': 'bg-[#FB7185]',
+};
 
 export default function TopicSelectionScreen({
   userName,
@@ -62,29 +37,39 @@ export default function TopicSelectionScreen({
 }) {
   const [recentGenerated, setRecentGenerated] = useState([]);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [customTopic, setCustomTopic] = useState('');
+  const [browseCategory, setBrowseCategory] = useState('All');
 
   const activeTopic = spotlight || pickRandomLocalTopic('All');
 
-  const launchTopic = () => {
-    onSelect(activeTopic.topic, {
+  const categoryQuickList = useMemo(() => {
+    const pool =
+      browseCategory === 'All'
+        ? CURATED_TOPICS
+        : CURATED_TOPICS.filter((t) => t.category === browseCategory);
+    return pool.slice(0, 3);
+  }, [browseCategory]);
+
+  const launchTopic = (topicObj) => {
+    onSelect(topicObj.topic, {
       prepTime,
       speakTime,
       meta: {
-        category: activeTopic.category,
-        tip: activeTopic.tip,
-        source: activeTopic.source || 'curated',
+        category: topicObj.category,
+        tip: topicObj.tip,
+        source: topicObj.source || 'curated',
       },
     });
   };
 
-  const handleGenerateTopic = async () => {
+  const handleGenerateTopic = async (requestedCategory = browseCategory) => {
     setIsGenerating(true);
     try {
       const response = await fetch(apiUrl('/api/topic'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          category: 'All',
+          category: requestedCategory,
           difficulty,
           excludeTopics: [activeTopic?.topic, ...recentGenerated].filter(Boolean),
         }),
@@ -100,7 +85,7 @@ export default function TopicSelectionScreen({
     } catch (error) {
       console.warn('Using local curated topic fallback:', error.message);
       const fallback = pickRandomLocalTopic(
-        'All',
+        requestedCategory,
         [activeTopic?.topic, ...recentGenerated].filter(Boolean)
       );
       setSpotlight(fallback);
@@ -110,98 +95,192 @@ export default function TopicSelectionScreen({
     }
   };
 
+  const handleCustomSubmit = (e) => {
+    e.preventDefault();
+    const cleaned = customTopic.trim();
+    if (!cleaned) return;
+    launchTopic({
+      topic: cleaned,
+      category: 'Custom',
+      tip: 'Speak naturally: open with your main idea, share one concrete example, and wrap up clearly.',
+      source: 'custom',
+    });
+  };
+
   return (
-    <section className="relative flex-grow flex flex-col items-center justify-center text-center -mt-20 pt-24 pb-8 px-5 sm:px-8 animate-fade-in-up overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 max-w-6xl mx-auto">
-        <FloatingStageDecor />
-      </div>
+    <section className="relative flex-grow flex items-center justify-center -mt-20 pt-24 pb-8 px-5 sm:px-10 animate-fade-in-up overflow-hidden">
+      <div className="relative z-10 w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        {/* Left: Personal Greeting + Today's Spotlight Prompt + Secondary Timer */}
+        <div className="lg:col-span-7 space-y-5 text-center lg:text-left flex flex-col items-center lg:items-start">
+          <div className="space-y-2.5">
+            <p className="text-sm sm:text-base font-medium text-[#7C3AED] dark:text-[#C4B5FD]">
+              Hey {userName}, ready to find your voice today?
+            </p>
 
-      <div className="relative z-10 max-w-xl mx-auto px-4 space-y-5">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-[#261C2E]/90 border border-[#18121E]/[0.06] dark:border-[#F8F4F9]/10 backdrop-blur-md shadow-sm text-xs font-medium text-[#18121E] dark:text-[#F8F4F9]">
-          <span className="w-2 h-2 rounded-full bg-gradient-to-r from-[#E83F6F] to-[#FFBF00]" />
-          <span>{activeTopic.category}</span>
-          <span className="text-[#9B8CA8] dark:text-[#F8F4F9]/40">·</span>
-          <span className="text-[#6D5E79] dark:text-[#F8F4F9]/75">
-            {activeTopic.source === 'ai' ? 'AI Prompt' : 'Ready to Speak'}
-          </span>
-        </div>
-
-        <h1 className="font-display text-5xl sm:text-6xl font-bold tracking-[-0.035em] text-[#18121E] dark:text-[#F8F4F9] leading-[1.04]">
-          Hello, {userName}.
-        </h1>
-
-        <p className="text-lg sm:text-2xl text-[#3B2E46] dark:text-[#F8F4F9]/90 font-medium leading-relaxed max-w-lg mx-auto">
-          “{activeTopic.topic}”
-        </p>
-
-        {activeTopic.tip && (
-          <p className="text-sm text-[#6D5E79] dark:text-[#F8F4F9]/70 max-w-md mx-auto leading-relaxed">
-            {activeTopic.tip}
-          </p>
-        )}
-
-        {/* Speaker Timer Selector (1 to 20 minutes) */}
-        <div className="pt-1">
-          <SpeakTimerPicker
-            speakTime={speakTime}
-            onChangeSpeakTime={onChangeSpeakTime}
-            variant="stage"
-          />
-        </div>
-
-        {/* Springy Animated Pill CTAs */}
-        <div className="pt-3 flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={launchTopic}
-            className="btn-dark px-7 py-3.5 text-sm sm:text-base inline-flex items-center gap-2 group"
-          >
-            <span>Start Speaking</span>
-            <ArrowRight
-              size={16}
-              className="transition-transform duration-200 group-hover:translate-x-0.5"
-            />
-          </button>
-
-          <button
-            type="button"
-            onClick={handleGenerateTopic}
-            disabled={isGenerating}
-            className="btn-soft px-6 py-3.5 text-sm sm:text-base inline-flex items-center gap-2 disabled:opacity-60 group"
-          >
-            {isGenerating ? (
-              <RefreshCw size={16} className="text-[#FFBF00] animate-spin" />
-            ) : (
-              <Sparkles
-                size={16}
-                className="text-[#FFBF00] transition-transform duration-200 group-hover:rotate-12"
+            <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#6C5B7D] dark:text-[#B8A9C9]">
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  CATEGORY_VIBE_DOTS[activeTopic.category] || CATEGORY_VIBE_DOTS.All
+                }`}
               />
-            )}
-            <span>{isGenerating ? 'Shuffling...' : 'Shuffle AI Topic'}</span>
-          </button>
+              <span>{activeTopic.category}</span>
+              <span className="opacity-40">·</span>
+              <span>{activeTopic.source === 'ai' ? 'AI Prompt' : 'Coach Pick'}</span>
+            </div>
+          </div>
+
+          <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.035em] text-[#18121E] dark:text-[#FFF9F5] leading-[1.09] max-w-2xl">
+            “{activeTopic.topic}”
+          </h1>
+
+          {activeTopic.tip && (
+            <p className="text-sm sm:text-base text-[#5E4D6E] dark:text-[#B8A9C9] max-w-lg inline-flex items-start gap-2 leading-relaxed">
+              <Lightbulb size={16} className="text-[#F97316] dark:text-[#FFBF00] shrink-0 mt-1" />
+              <span>{activeTopic.tip}</span>
+            </p>
+          )}
+
+          {/* Primary & Secondary Actions */}
+          <div className="pt-1 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+            <button
+              type="button"
+              onClick={() => launchTopic(activeTopic)}
+              className="btn-dark px-7 py-3.5 text-sm sm:text-base inline-flex items-center gap-2 group"
+            >
+              <span>Start Speaking</span>
+              <ArrowRight
+                size={16}
+                className="transition-transform duration-200 group-hover:translate-x-0.5"
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleGenerateTopic(browseCategory)}
+              disabled={isGenerating}
+              className="btn-soft px-6 py-3.5 text-sm sm:text-base inline-flex items-center gap-2 disabled:opacity-60 group"
+            >
+              {isGenerating ? (
+                <RefreshCw size={16} className="text-[#8B5CF6] dark:text-[#FFBF00] animate-spin" />
+              ) : (
+                <Sparkles
+                  size={16}
+                  className="text-[#8B5CF6] dark:text-[#FFBF00] transition-transform duration-200 group-hover:rotate-12"
+                />
+              )}
+              <span>{isGenerating ? 'Thinking...' : 'Shuffle Topic'}</span>
+            </button>
+          </div>
+
+          {/* Secondary Configuration: Compact Expandable 1-20 min Practice Timer */}
+          <div className="w-full flex justify-center lg:justify-start pt-1">
+            <SpeakTimerPicker
+              speakTime={speakTime}
+              onChangeSpeakTime={onChangeSpeakTime}
+              variant="compact"
+            />
+          </div>
         </div>
 
-        {/* Highlighted & Animated Browse Topics Button */}
-        <div className="pt-3">
-          <button
-            type="button"
-            onClick={onOpenBrowser}
-            className="btn-browse-glow inline-flex items-center gap-2.5 px-5 py-2.5 text-xs sm:text-sm group"
-          >
-            <span className="w-2 h-2 rounded-full bg-[#E83F6F] animate-pulse shrink-0" />
-            <SlidersHorizontal
-              size={14}
-              className="text-[#E83F6F] dark:text-[#FFBF00] transition-transform duration-200 group-hover:rotate-12"
-            />
-            <span>Browse all topics</span>
-            <span className="px-2 py-0.5 rounded-full bg-[#FFBF00] text-[#18121E] text-[11px] font-mono font-semibold">
-              {CURATED_TOPICS.length} prompts
-            </span>
-            <ArrowRight
-              size={14}
-              className="text-[#E83F6F] dark:text-[#FFBF00] transition-transform duration-200 group-hover:translate-x-1"
-            />
-          </button>
+        {/* Right: Custom Topic Bar + Open Editorial Topic Collection (No Rectangular Card Boxes) */}
+        <div className="lg:col-span-5 w-full space-y-6">
+          {/* Custom Topic Entry */}
+          <div className="space-y-2.5">
+            <label
+              htmlFor="custom-topic-input"
+              className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#6C5B7D] dark:text-[#B8A9C9]"
+            >
+              <MessageSquarePlus size={14} className="text-[#E83F6F]" />
+              <span>What would you like to talk about today?</span>
+            </label>
+
+            <form
+              onSubmit={handleCustomSubmit}
+              className="flex items-center gap-2 bg-white/75 dark:bg-[#241A2E]/80 backdrop-blur-md p-1.5 rounded-full shadow-[0_8px_28px_rgba(24,18,30,0.05)] focus-within:ring-2 focus-within:ring-[#8B5CF6]/40"
+            >
+              <input
+                id="custom-topic-input"
+                type="text"
+                value={customTopic}
+                onChange={(e) => setCustomTopic(e.target.value)}
+                placeholder="Write your own topic..."
+                className="flex-grow min-w-0 px-4 py-2 bg-transparent text-sm text-[#18121E] dark:text-[#FFF9F5] placeholder-[#9886AA] dark:placeholder-[#B8A9C9]/55 outline-none"
+              />
+              <button
+                type="submit"
+                disabled={!customTopic.trim()}
+                className="btn-spring px-4 py-2 rounded-full bg-[#18121E] dark:bg-[#FFF9F5] text-[#FFF9F5] dark:text-[#18121E] text-xs font-semibold shrink-0 disabled:opacity-35 disabled:cursor-not-allowed"
+              >
+                Speak on This
+              </button>
+            </form>
+          </div>
+
+          {/* Interactive Vibe Switcher */}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {TOPIC_CATEGORIES.map((category) => {
+                const isSelected = browseCategory === category;
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setBrowseCategory(category)}
+                    className={`btn-spring inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium ${
+                      isSelected
+                        ? 'bg-[#18121E] text-[#FFF9F5] dark:bg-[#FFF9F5] dark:text-[#18121E]'
+                        : 'bg-[#18121E]/[0.045] dark:bg-white/[0.06] text-[#5E4D6E] dark:text-[#B8A9C9] hover:text-[#18121E] dark:hover:text-[#FFF9F5]'
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        CATEGORY_VIBE_DOTS[category] || CATEGORY_VIBE_DOTS.All
+                      }`}
+                    />
+                    <span>{category}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Open Hairline Prompt List — Zero Boxed Card Borders */}
+            <div className="divide-y divide-[#18121E]/[0.07] dark:divide-white/[0.08]">
+              {categoryQuickList.map((item) => (
+                <button
+                  key={item.topic}
+                  type="button"
+                  onClick={() => launchTopic(item)}
+                  className="group w-full py-3.5 px-2 -mx-2 rounded-2xl flex items-center justify-between gap-3 text-left hover:bg-[#8B5CF6]/[0.07] dark:hover:bg-white/[0.05] transition-colors"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm sm:text-base font-medium text-[#18121E] dark:text-[#FFF9F5] group-hover:text-[#7C3AED] dark:group-hover:text-[#FFBF00] transition-colors truncate">
+                      {item.topic}
+                    </p>
+                    <p className="text-xs text-[#8D7B9E] dark:text-[#B8A9C9]/70 mt-0.5">
+                      {item.category}
+                    </p>
+                  </div>
+                  <ArrowRight
+                    size={15}
+                    className="text-[#9886AA] group-hover:text-[#E83F6F] group-hover:translate-x-1 transition-all shrink-0"
+                  />
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenBrowser}
+              className="btn-spring inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#7C3AED] dark:text-[#FFBF00] hover:text-[#E83F6F] pt-1 group"
+            >
+              <Compass size={15} />
+              <span>Explore all {CURATED_TOPICS.length} conversations</span>
+              <ArrowRight
+                size={14}
+                className="transition-transform duration-200 group-hover:translate-x-1"
+              />
+            </button>
+          </div>
         </div>
       </div>
     </section>

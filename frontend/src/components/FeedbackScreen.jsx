@@ -50,7 +50,7 @@ function renderHighlightedTranscript(text, highlightEnabled) {
       return (
         <mark
           key={idx}
-          className="px-1.5 py-0.5 mx-0.5 rounded-md bg-[#FCE7EE] dark:bg-[#E83F6F]/25 text-[#E83F6F] dark:text-[#F15B84] font-semibold"
+          className="px-1.5 py-0.5 mx-0.5 rounded-md bg-[#E83F6F]/15 text-[#E83F6F] dark:text-[#FB7185] font-semibold"
         >
           {part}
         </mark>
@@ -70,13 +70,13 @@ function ScoreCircleRing({ label, score, color, active, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className={`btn-spring group w-36 h-36 sm:w-40 sm:h-40 flex flex-col items-center justify-center rounded-full transition-all shrink-0 ${
+      className={`btn-spring group w-32 h-32 sm:w-36 sm:h-36 flex flex-col items-center justify-center rounded-full transition-all shrink-0 ${
         active
-          ? 'bg-white/90 dark:bg-[#32253C]/90 shadow-[0_10px_28px_rgba(24,18,30,0.1)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)] ring-1 ring-[#18121E]/[0.08] dark:ring-[#F8F4F9]/15'
-          : 'hover:bg-white/60 dark:hover:bg-[#32253C]/45'
+          ? 'bg-white/80 dark:bg-white/[0.08] shadow-[0_12px_32px_rgba(24,18,30,0.08)]'
+          : 'hover:bg-white/45 dark:hover:bg-white/[0.04]'
       }`}
     >
-      <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+      <div className="relative w-20 h-20 flex items-center justify-center">
         <svg viewBox="0 0 96 96" className="w-full h-full -rotate-90">
           <circle
             cx="48"
@@ -85,7 +85,7 @@ function ScoreCircleRing({ label, score, color, active, onClick }) {
             fill="none"
             stroke="currentColor"
             strokeWidth="7"
-            className="text-[#18121E]/[0.08] dark:text-[#F8F4F9]/10"
+            className="text-[#18121E]/[0.07] dark:text-white/[0.08]"
           />
           <circle
             cx="48"
@@ -101,15 +101,15 @@ function ScoreCircleRing({ label, score, color, active, onClick }) {
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="font-display text-2xl sm:text-3xl font-bold text-ink-900 dark:text-white leading-none tabular-nums">
+          <span className="font-display text-2xl font-bold text-[#18121E] dark:text-[#FFF9F5] leading-none tabular-nums">
             {clamped}
           </span>
-          <span className="text-[11px] font-medium text-ink-400 dark:text-zinc-500 mt-0.5">
+          <span className="text-[10px] font-medium text-[#8D7B9E] dark:text-[#B8A9C9]/70 mt-0.5">
             / 10
           </span>
         </div>
       </div>
-      <span className="text-xs font-semibold text-ink-700 dark:text-zinc-200 mt-1.5 flex items-center gap-1.5">
+      <span className="text-xs font-semibold text-[#3D2F4C] dark:text-[#FFF9F5] mt-1 flex items-center gap-1.5">
         <span className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
         {label}
       </span>
@@ -170,7 +170,7 @@ function PauseTimelinePlayer({ src, pauses = [], durationHint = 0, jumpRequest }
   const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
   return (
-    <div className="soft-panel rounded-full px-4 py-3 sm:px-5 sm:py-3.5">
+    <div className="rounded-full bg-white/75 dark:bg-[#241A2E]/75 backdrop-blur-md px-4 py-3 shadow-[0_8px_28px_rgba(24,18,30,0.05)]">
       <audio
         ref={audioRef}
         src={src}
@@ -216,10 +216,10 @@ function PauseTimelinePlayer({ src, pauses = [], durationHint = 0, jumpRequest }
               if (e.key === 'ArrowRight') jumpTo(currentTime + 3);
               if (e.key === 'ArrowLeft') jumpTo(currentTime - 3);
             }}
-            className="relative h-2 rounded-full bg-[#E5DCEB] dark:bg-[#18121E]/70 cursor-pointer"
+            className="relative h-2 rounded-full bg-[#18121E]/[0.09] dark:bg-white/[0.12] cursor-pointer"
           >
             <div
-              className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#E83F6F] to-[#FFBF00]"
+              className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#8B5CF6] via-[#E83F6F] to-[#FFBF00]"
               style={{ width: `${progressPct}%` }}
             />
 
@@ -235,21 +235,21 @@ function PauseTimelinePlayer({ src, pauses = [], durationHint = 0, jumpRequest }
                     jumpTo(Math.max(0, pause.startSec - 0.5));
                   }}
                   title={`Pause (${pause.durationSec}s) at ${formatClock(pause.startSec)} — click to listen`}
-                  className="btn-spring absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-[#FFBF00] border-2 border-white dark:border-[#261C2E] z-10"
+                  className="btn-spring absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-[#FFBF00] border-2 border-white dark:border-[#241A2E] z-10"
                   style={{ left: `${pct}%` }}
                 />
               );
             })}
           </div>
 
-          <div className="flex items-center justify-between text-[11px] font-mono text-[#6D5E79] dark:text-[#F8F4F9]/65">
+          <div className="flex items-center justify-between text-[11px] font-mono text-[#6C5B7D] dark:text-[#B8A9C9]">
             <span>
               {formatClock(currentTime)} / {formatClock(duration)}
             </span>
             <span className="flex items-center gap-1.5 font-sans">
-              <Volume2 size={12} className="text-[#E83F6F]" />
+              <Volume2 size={12} className="text-[#8B5CF6] dark:text-[#FFBF00]" />
               {pauses.length > 0
-                ? `${pauses.length} pause markers — tap dot to jump`
+                ? `${pauses.length} pause markers — tap dot to hear`
                 : 'Audio playback'}
             </span>
           </div>
@@ -334,12 +334,12 @@ export default function FeedbackScreen({
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center flex-grow space-y-4 animate-fade-in-up">
-        <div className="w-12 h-12 rounded-full border-[3px] border-[#FFBF00]/30 border-t-[#E83F6F] animate-spin" />
+        <div className="w-12 h-12 rounded-full border-[3px] border-[#8B5CF6]/25 border-t-[#E83F6F] animate-spin" />
         <div className="text-center space-y-1">
-          <p className="text-[#18121E] dark:text-[#F8F4F9] font-semibold text-base">
-            Listening back &amp; writing your feedback...
+          <p className="font-display text-[#18121E] dark:text-[#FFF9F5] font-semibold text-base sm:text-lg">
+            Listening back &amp; crafting your notes...
           </p>
-          <p className="text-xs text-[#6D5E79] dark:text-[#F8F4F9]/65">
+          <p className="text-xs text-[#6C5B7D] dark:text-[#B8A9C9]">
             Measuring pace, pauses, filler words &amp; clarity
           </p>
         </div>
@@ -349,10 +349,10 @@ export default function FeedbackScreen({
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center flex-grow text-center animate-fade-in-up">
-        <div className="soft-panel text-coral-500 dark:text-coral-400 p-6 rounded-3xl mb-6 max-w-md">
-          <AlertCircle className="mx-auto mb-2" size={26} />
-          <p className="text-sm font-medium">{error}</p>
+      <div className="flex flex-col items-center justify-center flex-grow text-center animate-fade-in-up space-y-6">
+        <div className="max-w-md space-y-2 text-[#E83F6F]">
+          <AlertCircle className="mx-auto" size={28} />
+          <p className="text-sm sm:text-base font-medium">{error}</p>
         </div>
         <div className="flex flex-wrap justify-center gap-3">
           <button type="button" onClick={runAnalysis} className="btn-dark px-6 py-3 text-sm">
@@ -361,11 +361,7 @@ export default function FeedbackScreen({
           <button type="button" onClick={onRetrySameTopic} className="btn-soft px-6 py-3 text-sm">
             Re-record Topic
           </button>
-          <button
-            type="button"
-            onClick={onNewTopic}
-            className="btn-soft px-6 py-3 text-sm text-ink-700 dark:text-zinc-300"
-          >
+          <button type="button" onClick={onNewTopic} className="btn-soft px-6 py-3 text-sm">
             Pick Another
           </button>
         </div>
@@ -411,20 +407,22 @@ export default function FeedbackScreen({
   ];
 
   return (
-    <div className="w-full flex flex-col animate-fade-in-up space-y-5 pb-6">
-      {/* Top Hero Row: Headline + Quick Retry/New Topic Controls */}
+    <div className="w-full flex flex-col animate-fade-in-up space-y-8 pb-8">
+      {/* Header Row */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-2 max-w-3xl">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-[#261C2E]/90 border border-[#18121E]/[0.06] dark:border-[#F8F4F9]/10 backdrop-blur-md shadow-sm text-[#18121E] dark:text-[#F8F4F9]">
-              <span className="w-2 h-2 rounded-full bg-gradient-to-r from-[#E83F6F] to-[#FFBF00]" />
+          <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium">
+            <span className="inline-flex items-center gap-2 font-mono uppercase tracking-wider text-[#7C3AED] dark:text-[#C4B5FD]">
+              <span className="w-2 h-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#E83F6F]" />
               {topicCategory || 'Feedback'}
             </span>
             {topic && (
-              <span className="text-[#6D5E79] dark:text-[#F8F4F9]/70 truncate max-w-md">“{topic}”</span>
+              <span className="text-[#6C5B7D] dark:text-[#B8A9C9] truncate max-w-md">
+                · “{topic}”
+              </span>
             )}
             {savedSessionId ? (
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFBF00] text-[#18121E] font-semibold shadow-sm">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFBF00]/20 text-[#9A6800] dark:text-[#FFBF00] font-semibold">
                 <BookmarkCheck size={12} />
                 Saved
               </span>
@@ -434,7 +432,7 @@ export default function FeedbackScreen({
                 <button
                   type="button"
                   onClick={() => onOpenAuth('signup')}
-                  className="btn-spring px-3 py-1 rounded-full bg-[#FFBF00] text-[#18121E] font-semibold shadow-sm hover:bg-[#FFD038]"
+                  className="btn-spring px-3 py-0.5 rounded-full bg-[#FFBF00] text-[#18121E] font-semibold"
                 >
                   Sign in to save →
                 </button>
@@ -442,7 +440,7 @@ export default function FeedbackScreen({
             )}
           </div>
 
-          <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-[#18121E] dark:text-[#F8F4F9] leading-tight">
+          <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-[#18121E] dark:text-[#FFF9F5] leading-tight">
             {feedback.encouragement}
           </h1>
         </div>
@@ -464,21 +462,17 @@ export default function FeedbackScreen({
           >
             <RefreshCw
               size={15}
-              className="text-[#3B2E46] dark:text-[#FFBF00] group-hover:rotate-180 transition-transform duration-500"
+              className="text-[#8B5CF6] dark:text-[#FFBF00] group-hover:rotate-180 transition-transform duration-500"
             />
             <span>Another Topic</span>
           </button>
         </div>
       </div>
 
-      {/* Top Bento Row: Dual Circular Score Rings (Left 5) + Audio Capsule & 4 Shaped Metrics (Right 7) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Left: Interactive Circular Rings + Verdict Bubble */}
-        <div className="lg:col-span-5 soft-panel rounded-[32px] p-5 flex flex-col justify-between space-y-3 relative overflow-hidden">
-          <div className="pointer-events-none absolute -top-12 -left-12 w-40 h-40 rounded-full bg-[#E83F6F]/15 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-12 -right-12 w-40 h-40 rounded-full bg-[#FFBF00]/15 blur-2xl" />
-
-          <div className="relative z-10 flex items-center justify-around gap-2">
+      {/* Section 1: Open Fluency & Clarity Rings + Playback + Fluid Typography Metrics (Zero Heavy Box Grid) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="lg:col-span-5 space-y-4">
+          <div className="flex items-center justify-center sm:justify-start gap-4">
             <ScoreCircleRing
               label="Fluency"
               score={fluencyScore}
@@ -489,14 +483,14 @@ export default function FeedbackScreen({
             <ScoreCircleRing
               label="Clarity"
               score={clarityScore}
-              color="#FFBF00"
+              color="#8B5CF6"
               active={activeScoreDial === 'clarity'}
               onClick={() => setActiveScoreDial('clarity')}
             />
           </div>
 
-          <div className="relative z-10 rounded-2xl bg-white/65 dark:bg-[#18121E]/55 px-4 py-3 text-xs sm:text-sm text-[#3B2E46] dark:text-[#F8F4F9]/85 leading-relaxed">
-            <span className="font-semibold text-[#18121E] dark:text-[#FFBF00] mr-1.5">
+          <p className="text-sm text-[#3D2F4C] dark:text-[#FFF9F5]/85 leading-relaxed pl-1">
+            <span className="font-semibold text-[#7C3AED] dark:text-[#FFBF00] mr-1.5">
               {activeScoreDial === 'fluency' ? 'Flow & Delivery:' : 'Clarity Note:'}
             </span>
             {activeScoreDial === 'fluency'
@@ -505,11 +499,10 @@ export default function FeedbackScreen({
               : feedback.structure_comment ||
                 feedback.clarity_comment ||
                 'Organize thoughts cleanly into one point, one example, and a short wrap.'}
-          </div>
+          </p>
         </div>
 
-        {/* Right: Pill Audio Player + 4 Varied Geometric Metric Tiles */}
-        <div className="lg:col-span-7 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-7 space-y-6">
           {recordingResult?.audioUrl && (
             <PauseTimelinePlayer
               src={recordingResult.audioUrl}
@@ -519,32 +512,29 @@ export default function FeedbackScreen({
             />
           )}
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-grow">
-            {/* Tile 1: Speaking Pace (Rounded Card + Live Gauge Bar) */}
-            <div className="soft-panel rounded-3xl p-4 flex flex-col justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6D5E79] dark:text-[#F8F4F9]/60">
+          {/* Open Typography Metrics Strip Separated by Clean Vertical Hairlines */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 pt-1 sm:divide-x sm:divide-[#18121E]/[0.08] sm:dark:divide-white/[0.08]">
+            <div className="space-y-1.5 sm:pr-4">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-[#8D7B9E] dark:text-[#B8A9C9]">
                 Pace
               </span>
-              <div className="my-2">
-                <div className="font-display text-3xl font-bold text-[#18121E] dark:text-[#F8F4F9] leading-none">
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-display text-3xl font-bold text-[#18121E] dark:text-[#FFF9F5]">
                   {metrics.wpm || 0}
-                </div>
-                <span className="text-xs text-[#6D5E79] dark:text-[#F8F4F9]/65">WPM</span>
+                </span>
+                <span className="text-xs text-[#6C5B7D] dark:text-[#B8A9C9]">WPM</span>
               </div>
-              <div className="space-y-1.5">
-                <div className="w-full h-1.5 rounded-full bg-[#18121E]/[0.08] dark:bg-[#18121E]/70 overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#E83F6F] to-[#FFBF00] transition-all duration-500"
-                    style={{ width: `${pacePct}%` }}
-                  />
-                </div>
-                <p className="text-[11px] text-[#6D5E79] dark:text-[#F8F4F9]/65 truncate">
-                  {metrics.paceLabel || 'Ready'}
-                </p>
+              <div className="w-full h-1 rounded-full bg-[#18121E]/[0.08] dark:bg-white/[0.1] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#FFBF00]"
+                  style={{ width: `${pacePct}%` }}
+                />
               </div>
+              <p className="text-[11px] text-[#6C5B7D] dark:text-[#B8A9C9]/80 truncate">
+                {metrics.paceLabel || 'Measured'}
+              </p>
             </div>
 
-            {/* Tile 2: Pauses (Sculpted Corner Radius + Interactive Jump to Longest Pause) */}
             <button
               type="button"
               onClick={() => {
@@ -561,59 +551,53 @@ export default function FeedbackScreen({
                   ? `Tap to hear longest pause (${longestPause.durationSec}s)`
                   : 'No long pauses detected'
               }
-              className="btn-spring soft-panel rounded-[28px] rounded-tr-[46px] p-4 flex flex-col justify-between text-left disabled:cursor-default disabled:transform-none hover:border-[#FFBF00]/50"
+              className="btn-spring text-left space-y-1.5 sm:px-4 disabled:cursor-default disabled:transform-none group"
             >
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6D5E79] dark:text-[#F8F4F9]/60 flex items-center justify-between">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-[#8D7B9E] dark:text-[#B8A9C9] inline-flex items-center gap-1.5">
                 <span>Pauses</span>
                 {longestPause && <Play size={11} className="text-[#FFBF00]" />}
               </span>
-              <div className="my-2">
-                <div className="font-display text-3xl font-bold text-[#18121E] dark:text-[#FFBF00] leading-none">
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-display text-3xl font-bold text-[#F97316] dark:text-[#FFBF00]">
                   {metrics.pauseCount ?? 0}
-                </div>
-                <span className="text-xs text-[#6D5E79] dark:text-[#F8F4F9]/65">
-                  {metrics.longPauseCount ?? 0} long
+                </span>
+                <span className="text-xs text-[#6C5B7D] dark:text-[#B8A9C9]">
+                  ({metrics.longPauseCount ?? 0} long)
                 </span>
               </div>
-              <p className="text-[11px] text-[#6D5E79] dark:text-[#F8F4F9]/65">
-                {longestPause ? `Tap to hear max ${longestPause.durationSec}s` : 'Smooth flow'}
+              <p className="text-[11px] text-[#6C5B7D] dark:text-[#B8A9C9]/80 group-hover:text-[#FFBF00] transition-colors">
+                {longestPause ? `Hear ${longestPause.durationSec}s pause` : 'Smooth flow'}
               </p>
             </button>
 
-            {/* Tile 3: Filler Words (Circular Glow Accent + Click to Toggle Highlight) */}
             <button
               type="button"
               onClick={() => setHighlightFillers((prev) => !prev)}
               title="Toggle filler word highlights in transcript"
-              className="btn-spring soft-panel rounded-[36px] p-4 flex flex-col justify-between text-left relative overflow-hidden"
+              className="btn-spring text-left space-y-1.5 sm:px-4"
             >
-              <div className="pointer-events-none absolute -bottom-4 -right-4 w-16 h-16 rounded-full bg-[#E83F6F]/18" />
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6D5E79] dark:text-[#F8F4F9]/60">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-[#8D7B9E] dark:text-[#B8A9C9]">
                 Fillers
               </span>
-              <div className="my-2 flex items-baseline gap-2">
-                <div className="font-display text-3xl font-bold text-[#E83F6F] leading-none">
-                  {fillerCount}
-                </div>
-                <span className="w-2.5 h-2.5 rounded-full bg-[#E83F6F]" />
+              <div className="font-display text-3xl font-bold text-[#E83F6F]">
+                {fillerCount}
               </div>
-              <p className="text-[11px] text-[#6D5E79] dark:text-[#F8F4F9]/65">
+              <p className="text-[11px] text-[#6C5B7D] dark:text-[#B8A9C9]/80">
                 {metrics.fillersPerMinute ?? 0}/min · {highlightFillers ? 'Marked' : 'Hidden'}
               </p>
             </button>
 
-            {/* Tile 4: Word Length (Asymmetric Bottom-Left Arch Card) */}
-            <div className="soft-panel rounded-[28px] rounded-bl-[46px] p-4 flex flex-col justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6D5E79] dark:text-[#F8F4F9]/60">
+            <div className="space-y-1.5 sm:pl-4">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-[#8D7B9E] dark:text-[#B8A9C9]">
                 Words
               </span>
-              <div className="my-2">
-                <div className="font-display text-3xl font-bold text-[#18121E] dark:text-[#F8F4F9] leading-none">
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-display text-3xl font-bold text-[#18121E] dark:text-[#FFF9F5]">
                   {metrics.wordCount ?? 0}
-                </div>
-                <span className="text-xs text-[#6D5E79] dark:text-[#F8F4F9]/65">total</span>
+                </span>
+                <span className="text-xs text-[#6C5B7D] dark:text-[#B8A9C9]">total</span>
               </div>
-              <p className="text-[11px] text-[#6D5E79] dark:text-[#F8F4F9]/65">
+              <p className="text-[11px] text-[#6C5B7D] dark:text-[#B8A9C9]/80">
                 in {metrics.durationSec ?? recordingResult?.durationSeconds ?? 0}s
               </p>
             </div>
@@ -621,23 +605,26 @@ export default function FeedbackScreen({
         </div>
       </div>
 
-      {/* Bottom 3-Column Bento Workspace: Transcript (4) + Rewrite (4) + Interactive Tabs (4) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Card 1: Interactive Transcript */}
-        <div className="lg:col-span-4 soft-panel rounded-[32px] p-5 flex flex-col justify-between space-y-3 min-h-[240px]">
+      {/* Subtle Divider */}
+      <div className="h-px w-full bg-[#18121E]/[0.07] dark:bg-white/[0.08]" />
+
+      {/* Section 2: Open Editorial Workspace (Transcript | Stronger Rewrite | Coach Notes) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Column 1: Transcript */}
+        <div className="lg:col-span-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-sm font-bold text-[#18121E] dark:text-[#F8F4F9] flex items-center gap-1.5">
-              <MessageSquareText size={15} className="text-[#E83F6F]" />
+            <h2 className="font-display text-base font-bold text-[#18121E] dark:text-[#FFF9F5] flex items-center gap-2">
+              <MessageSquareText size={16} className="text-[#E83F6F]" />
               <span>What You Said</span>
             </h2>
 
             <button
               type="button"
               onClick={() => setHighlightFillers((prev) => !prev)}
-              className={`btn-spring px-2.5 py-1 rounded-full text-[11px] font-medium inline-flex items-center gap-1 ${
+              className={`btn-spring px-3 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 ${
                 highlightFillers
-                  ? 'bg-[#FCE7EE] dark:bg-[#E83F6F]/25 text-[#E83F6F] dark:text-[#F15B84]'
-                  : 'bg-white/75 dark:bg-[#18121E]/60 text-[#6D5E79] dark:text-[#F8F4F9]/65'
+                  ? 'bg-[#E83F6F]/15 text-[#E83F6F] dark:text-[#FB7185]'
+                  : 'bg-[#18121E]/[0.05] dark:bg-white/[0.07] text-[#6C5B7D] dark:text-[#B8A9C9]'
               }`}
             >
               <Highlighter size={11} />
@@ -645,8 +632,8 @@ export default function FeedbackScreen({
             </button>
           </div>
 
-          <div className="flex-grow overflow-y-auto custom-scrollbar max-h-[175px] pr-1">
-            <p className="text-sm text-[#3B2E46] dark:text-[#F8F4F9]/85 leading-relaxed whitespace-pre-wrap">
+          <div className="overflow-y-auto custom-scrollbar max-h-[210px] pr-2">
+            <p className="text-sm text-[#3D2F4C] dark:text-[#FFF9F5]/85 leading-relaxed whitespace-pre-wrap">
               {renderHighlightedTranscript(transcript, highlightFillers)}
             </p>
           </div>
@@ -656,7 +643,7 @@ export default function FeedbackScreen({
               {metrics.fillerBreakdown.map((item) => (
                 <span
                   key={item.word}
-                  className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#FCE7EE] dark:bg-[#E83F6F]/20 text-[#E83F6F] dark:text-[#F15B84]"
+                  className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#E83F6F]/12 text-[#E83F6F] dark:text-[#FB7185]"
                 >
                   “{item.word}” × {item.count}
                 </span>
@@ -665,11 +652,11 @@ export default function FeedbackScreen({
           )}
         </div>
 
-        {/* Card 2: Stronger Way to Say It (Sunset Gold & Magenta Glow Card + Copy Button) */}
-        <div className="lg:col-span-4 rounded-[32px] rounded-tl-[14px] p-5 bg-gradient-to-br from-[#FCE7EE]/90 via-white/85 to-[#FFF6D6]/85 dark:from-[#E83F6F]/[0.16] dark:via-[#261C2E]/90 dark:to-[#FFBF00]/[0.14] backdrop-blur-md border border-[#E83F6F]/20 dark:border-[#F8F4F9]/12 shadow-[0_12px_34px_rgba(24,18,30,0.06)] dark:shadow-[0_14px_38px_rgba(10,6,14,0.45)] flex flex-col justify-between space-y-3 min-h-[240px]">
+        {/* Column 2: Tonal Gradient Highlight Wash for Rewrite (Meaningful Distinction, Not a Hard Box) */}
+        <div className="lg:col-span-4 rounded-3xl p-6 bg-gradient-to-br from-[#8B5CF6]/[0.10] via-[#E83F6F]/[0.08] to-[#FFBF00]/[0.10] space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 font-display text-sm font-bold text-[#18121E] dark:text-[#F8F4F9]">
-              <Sparkles size={15} className="text-[#E83F6F] dark:text-[#FFBF00]" />
+            <div className="flex items-center gap-2 font-display text-base font-bold text-[#18121E] dark:text-[#FFF9F5]">
+              <Sparkles size={16} className="text-[#8B5CF6] dark:text-[#FFBF00]" />
               <span>Stronger Way to Say It</span>
             </div>
 
@@ -677,7 +664,7 @@ export default function FeedbackScreen({
               <button
                 type="button"
                 onClick={handleCopyRewrite}
-                className="btn-spring px-2.5 py-1 rounded-full bg-white/85 dark:bg-[#18121E]/60 text-[11px] font-medium text-[#18121E] dark:text-[#F8F4F9] inline-flex items-center gap-1 hover:bg-white dark:hover:bg-[#18121E]"
+                className="btn-spring px-3 py-1 rounded-full bg-white/75 dark:bg-white/10 text-[11px] font-semibold text-[#18121E] dark:text-[#FFF9F5] inline-flex items-center gap-1"
               >
                 {copiedRewrite ? (
                   <>
@@ -694,35 +681,35 @@ export default function FeedbackScreen({
             )}
           </div>
 
-          <p className="text-sm sm:text-base text-[#18121E] dark:text-[#F8F4F9] font-medium leading-relaxed flex-grow">
+          <p className="text-sm sm:text-base text-[#18121E] dark:text-[#FFF9F5] font-medium leading-relaxed">
             “{rewriteText || 'Record at least 15–30 seconds to receive a tailored rewrite.'}”
           </p>
 
           {feedback.structure_comment && (
-            <div className="rounded-2xl bg-white/70 dark:bg-[#18121E]/55 px-3.5 py-2.5 text-xs text-[#3B2E46] dark:text-[#F8F4F9]/80 leading-relaxed">
-              <span className="font-semibold text-[#18121E] dark:text-[#FFBF00]">Structure: </span>
+            <p className="text-xs text-[#5E4D6E] dark:text-[#B8A9C9] leading-relaxed pt-1">
+              <span className="font-semibold text-[#7C3AED] dark:text-[#FFBF00]">Structure: </span>
               {feedback.structure_comment}
-            </div>
+            </p>
           )}
         </div>
 
-        {/* Card 3: Interactive Coach Hub (Focus Checklist / Grammar / Vocab Switcher) */}
-        <div className="lg:col-span-4 soft-panel rounded-[32px] rounded-br-[14px] p-5 flex flex-col space-y-3 min-h-[240px]">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-sm font-bold text-[#18121E] dark:text-[#F8F4F9]">
+        {/* Column 3: Interactive Coach Notes (Focus Checklist / Grammar / Vocab) */}
+        <div className="lg:col-span-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-base font-bold text-[#18121E] dark:text-[#FFF9F5] whitespace-nowrap">
               Coach Notes
             </h2>
 
-            <div className="inline-flex items-center gap-1 bg-[#18121E]/[0.05] dark:bg-[#18121E]/65 p-0.5 rounded-full">
+            <div className="inline-flex items-center gap-0.5 bg-[#18121E]/[0.05] dark:bg-white/[0.07] p-0.5 rounded-full shrink-0">
               {coachTabs.map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveCoachTab(tab.id)}
-                  className={`btn-spring px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all ${
+                  className={`btn-spring px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all whitespace-nowrap ${
                     activeCoachTab === tab.id
-                      ? 'bg-[#E83F6F] text-[#F8F4F9] shadow-sm'
-                      : 'text-[#6D5E79] dark:text-[#F8F4F9]/65 hover:text-[#18121E] dark:hover:text-[#F8F4F9]'
+                      ? 'bg-[#18121E] dark:bg-[#FFF9F5] text-[#FFF9F5] dark:text-[#18121E]'
+                      : 'text-[#6C5B7D] dark:text-[#B8A9C9] hover:text-[#18121E] dark:hover:text-[#FFF9F5]'
                   }`}
                 >
                   {tab.label}
@@ -732,7 +719,7 @@ export default function FeedbackScreen({
             </div>
           </div>
 
-          <div className="flex-grow overflow-y-auto custom-scrollbar max-h-[185px] pr-1">
+          <div className="overflow-y-auto custom-scrollbar max-h-[220px] pr-1">
             {activeCoachTab === 'focus' && (
               <div className="space-y-2">
                 {fixes.length > 0 ? (
@@ -745,20 +732,20 @@ export default function FeedbackScreen({
                         onClick={() => toggleFix(idx)}
                         className={`w-full text-left flex items-start gap-2.5 p-2.5 rounded-2xl transition-colors ${
                           done
-                            ? 'bg-[#FFBF00]/15 dark:bg-[#FFBF00]/15 opacity-75'
-                            : 'bg-white/65 dark:bg-[#18121E]/50 hover:bg-white dark:hover:bg-[#18121E]/80'
+                            ? 'bg-[#FFBF00]/12 opacity-75'
+                            : 'hover:bg-[#18121E]/[0.04] dark:hover:bg-white/[0.05]'
                         }`}
                       >
                         {done ? (
                           <CheckCircle2 size={16} className="text-[#FFBF00] shrink-0 mt-0.5" />
                         ) : (
-                          <Circle size={16} className="text-[#E83F6F] shrink-0 mt-0.5" />
+                          <Circle size={16} className="text-[#8B5CF6] dark:text-[#E83F6F] shrink-0 mt-0.5" />
                         )}
                         <span
                           className={`text-xs sm:text-sm leading-relaxed ${
                             done
-                              ? 'line-through text-[#6D5E79] dark:text-[#F8F4F9]/55'
-                              : 'text-[#3B2E46] dark:text-[#F8F4F9]/90'
+                              ? 'line-through text-[#8D7B9E]'
+                              : 'text-[#3D2F4C] dark:text-[#FFF9F5]/90'
                           }`}
                         >
                           {fix}
@@ -767,33 +754,30 @@ export default function FeedbackScreen({
                     );
                   })
                 ) : (
-                  <p className="text-xs text-[#6D5E79] dark:text-[#F8F4F9]/65 py-4 text-center">
-                    No extra fixes right now — great delivery!
+                  <p className="text-xs text-[#6C5B7D] dark:text-[#B8A9C9] py-4 text-center">
+                    No extra fixes right now — clean delivery!
                   </p>
                 )}
               </div>
             )}
 
             {activeCoachTab === 'grammar' && (
-              <div className="space-y-2.5">
+              <div className="divide-y divide-[#18121E]/[0.06] dark:divide-white/[0.07]">
                 {grammarIssues.length > 0 ? (
                   grammarIssues.map((issue, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3 rounded-2xl bg-white/65 dark:bg-[#18121E]/50 space-y-1"
-                    >
+                    <div key={idx} className="py-2.5 space-y-1">
                       <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
                         <span className="line-through text-[#E83F6F]">{issue.original}</span>
-                        <ArrowRight size={12} className="text-[#9B8CA8]" />
-                        <span className="text-[#FFBF00] font-semibold">
+                        <ArrowRight size={12} className="text-[#9886AA]" />
+                        <span className="text-[#7C3AED] dark:text-[#FFBF00] font-semibold">
                           {issue.corrected}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#6D5E79] dark:text-[#F8F4F9]/65">{issue.note}</p>
+                      <p className="text-[11px] text-[#6C5B7D] dark:text-[#B8A9C9]">{issue.note}</p>
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs text-[#6D5E79] dark:text-[#F8F4F9]/65 py-4 text-center">
+                  <p className="text-xs text-[#6C5B7D] dark:text-[#B8A9C9] py-4 text-center">
                     No grammar corrections needed in this clip.
                   </p>
                 )}
@@ -801,25 +785,22 @@ export default function FeedbackScreen({
             )}
 
             {activeCoachTab === 'vocab' && (
-              <div className="space-y-2.5">
+              <div className="divide-y divide-[#18121E]/[0.06] dark:divide-white/[0.07]">
                 {vocabSuggestions.length > 0 ? (
                   vocabSuggestions.map((vocab, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3 rounded-2xl bg-white/65 dark:bg-[#18121E]/50 space-y-1"
-                    >
+                    <div key={idx} className="py-2.5 space-y-1">
                       <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
-                        <span className="text-[#6D5E79] dark:text-[#F8F4F9]/65">“{vocab.used}”</span>
-                        <ArrowRight size={12} className="text-[#9B8CA8]" />
+                        <span className="text-[#6C5B7D] dark:text-[#B8A9C9]">“{vocab.used}”</span>
+                        <ArrowRight size={12} className="text-[#9886AA]" />
                         <span className="text-[#18121E] dark:text-[#FFBF00] font-semibold">
                           {vocab.suggested}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#6D5E79] dark:text-[#F8F4F9]/65">{vocab.reason}</p>
+                      <p className="text-[11px] text-[#6C5B7D] dark:text-[#B8A9C9]">{vocab.reason}</p>
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs text-[#6D5E79] dark:text-[#F8F4F9]/65 py-4 text-center">
+                  <p className="text-xs text-[#6C5B7D] dark:text-[#B8A9C9] py-4 text-center">
                     Speak a little longer to unlock sharper word swaps.
                   </p>
                 )}

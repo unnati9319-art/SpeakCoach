@@ -29,19 +29,19 @@ export function clampSpeakSeconds(seconds) {
  * Return a concise coaching intent label matching the chosen speaking length.
  */
 export function getPracticeFocusLabel(minutes) {
-  if (minutes <= 2) return 'Quick answer';
+  if (minutes <= 2) return 'Quick warm-up';
   if (minutes <= 5) return 'Structured talk';
   if (minutes <= 12) return 'Deep dive';
   return 'Full keynote';
 }
 
 /**
- * Bounded 1 to 20 minute speaker timer selector styled for stage and compact views.
+ * Bounded 1 to 20 minute speaker timer selector in border-free Midnight Plum / Violet / Coral style.
  */
 export default function SpeakTimerPicker({
   speakTime = MIN_SPEAK_SECONDS,
   onChangeSpeakTime,
-  variant = 'stage',
+  variant = 'compact',
 }) {
   const isCompact = variant === 'compact';
   const minutes = clampSpeakMinutes(speakTime / 60);
@@ -54,7 +54,7 @@ export default function SpeakTimerPicker({
 
   useEffect(() => {
     setIsExpanded(!isCompact);
-  }, [isCompact]);
+  }, [variant, isCompact]);
 
   const commitMinutes = (nextMinutes) => {
     const clamped = clampSpeakMinutes(nextMinutes);
@@ -104,60 +104,10 @@ export default function SpeakTimerPicker({
   const stepButtonClass = isCompact ? 'w-7 h-7' : 'w-8 h-8';
   const stepIconSize = isCompact ? 13 : 14;
 
-  const renderStepper = () => (
-    <div className="inline-flex items-center gap-1.5 shrink-0">
-      <button
-        type="button"
-        onClick={() => commitMinutes(minutes - 1)}
-        disabled={minutes <= MIN_SPEAK_MINUTES}
-        aria-label="Decrease speaking timer by 1 minute"
-        className={`btn-spring ${stepButtonClass} rounded-full inline-flex items-center justify-center bg-[#18121E]/[0.06] dark:bg-white/10 text-[#18121E] dark:text-[#F8F4F9] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#E83F6F]/15`}
-      >
-        <Minus size={stepIconSize} />
-      </button>
-
-      <label
-        className={`inline-flex items-center gap-1 rounded-full bg-[#18121E]/[0.05] dark:bg-[#18121E]/75 border border-[#18121E]/[0.08] dark:border-[#F8F4F9]/12 font-mono font-semibold text-[#18121E] dark:text-[#FFBF00] focus-within:border-[#E83F6F]/60 ${
-          isCompact ? 'px-2.5 py-1 text-xs' : 'px-3 py-1 text-sm'
-        }`}
-      >
-        <input
-          type="text"
-          inputMode="numeric"
-          aria-label="Speaking duration in minutes"
-          value={draftValue}
-          onChange={handleInputChange}
-          onBlur={handleInputBlur}
-          onKeyDown={handleInputKeyDown}
-          className={`no-spinner bg-transparent text-center outline-none tabular-nums ${
-            isCompact ? 'w-5' : 'w-6'
-          }`}
-        />
-        <span
-          className={`font-sans font-medium text-[#6D5E79] dark:text-[#F8F4F9]/70 ${
-            isCompact ? 'text-[11px]' : 'text-xs'
-          }`}
-        >
-          min
-        </span>
-      </label>
-
-      <button
-        type="button"
-        onClick={() => commitMinutes(minutes + 1)}
-        disabled={minutes >= MAX_SPEAK_MINUTES}
-        aria-label="Increase speaking timer by 1 minute"
-        className={`btn-spring ${stepButtonClass} rounded-full inline-flex items-center justify-center bg-[#18121E]/[0.06] dark:bg-white/10 text-[#18121E] dark:text-[#F8F4F9] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#E83F6F]/15`}
-      >
-        <Plus size={stepIconSize} />
-      </button>
-    </div>
-  );
-
   return (
-    <div className="w-full max-w-md mx-auto">
+    <div className={isCompact ? 'w-full max-w-md' : 'w-full max-w-md mx-auto'}>
       <div
-        className={`soft-panel text-left ${
+        className={`soft-panel text-left transition-all ${
           isCompact ? 'rounded-2xl px-4 py-2.5' : 'rounded-3xl px-5 py-3.5'
         }`}
       >
@@ -167,12 +117,12 @@ export default function SpeakTimerPicker({
               type="button"
               onClick={() => setIsExpanded((prev) => !prev)}
               aria-expanded={isExpanded}
-              className="inline-flex items-center gap-2 text-xs font-medium text-[#6D5E79] dark:text-[#F8F4F9]/75 hover:text-[#18121E] dark:hover:text-[#F8F4F9] transition-colors"
+              className="inline-flex items-center gap-2 text-xs font-medium text-[#5E4D6E] dark:text-[#B8A9C9] hover:text-[#18121E] dark:hover:text-[#FFF9F5] transition-colors"
             >
-              <Clock size={14} className="text-[#E83F6F] dark:text-[#FFBF00] shrink-0" />
-              <span>Speak goal</span>
-              <span className="hidden sm:inline text-[#9B8CA8] dark:text-[#F8F4F9]/40">·</span>
-              <span className="hidden sm:inline text-[#9B8CA8] dark:text-[#F8F4F9]/55">
+              <Clock size={14} className="text-[#8B5CF6] dark:text-[#FFBF00] shrink-0" />
+              <span className="font-semibold text-[#18121E] dark:text-[#FFF9F5]">Timer</span>
+              <span className="hidden sm:inline opacity-45">·</span>
+              <span className="hidden sm:inline text-[#8D7B9E] dark:text-[#B8A9C9]/75">
                 {focusLabel}
               </span>
               <ChevronDown
@@ -182,32 +132,76 @@ export default function SpeakTimerPicker({
             </button>
           ) : (
             <div className="flex items-center gap-2 min-w-0">
-              <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#E83F6F]/15 to-[#FFBF00]/20 flex items-center justify-center shrink-0">
-                <Clock size={14} className="text-[#E83F6F] dark:text-[#FFBF00]" />
-              </span>
+              <Clock size={15} className="text-[#8B5CF6] dark:text-[#FFBF00] shrink-0" />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs sm:text-sm font-semibold text-[#18121E] dark:text-[#F8F4F9]">
+                  <span className="text-xs sm:text-sm font-semibold text-[#18121E] dark:text-[#FFF9F5]">
                     Speak Timer
                   </span>
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#FFBF00]/18 text-[#9A6800] dark:text-[#FFBF00]">
+                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#8B5CF6]/12 dark:bg-[#FFBF00]/18 text-[#7C3AED] dark:text-[#FFBF00]">
                     {focusLabel}
                   </span>
                 </div>
-                <p className="text-[11px] text-[#7A6B88] dark:text-[#F8F4F9]/55">
-                  Choose {MIN_SPEAK_MINUTES}–{MAX_SPEAK_MINUTES} min for this practice
+                <p className="text-[11px] text-[#8D7B9E] dark:text-[#B8A9C9]/70">
+                  Set {MIN_SPEAK_MINUTES}–{MAX_SPEAK_MINUTES} min goal
                 </p>
               </div>
             </div>
           )}
 
-          {renderStepper()}
+          <div className="inline-flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => commitMinutes(minutes - 1)}
+              disabled={minutes <= MIN_SPEAK_MINUTES}
+              aria-label="Decrease speaking timer by 1 minute"
+              className={`btn-spring ${stepButtonClass} rounded-full inline-flex items-center justify-center bg-[#18121E]/[0.055] dark:bg-white/[0.08] text-[#18121E] dark:text-[#FFF9F5] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#8B5CF6]/18`}
+            >
+              <Minus size={stepIconSize} />
+            </button>
+
+            <label
+              className={`inline-flex items-center gap-1 rounded-full bg-[#18121E]/[0.05] dark:bg-[#18121E]/75 font-mono font-semibold text-[#18121E] dark:text-[#FFBF00] focus-within:ring-2 focus-within:ring-[#8B5CF6]/40 ${
+                isCompact ? 'px-2.5 py-1 text-xs' : 'px-3 py-1 text-sm'
+              }`}
+            >
+              <input
+                type="text"
+                inputMode="numeric"
+                aria-label="Speaking duration in minutes"
+                value={draftValue}
+                onChange={handleInputChange}
+                onBlur={handleInputBlur}
+                onKeyDown={handleInputKeyDown}
+                className={`no-spinner bg-transparent text-center outline-none tabular-nums ${
+                  isCompact ? 'w-5' : 'w-6'
+                }`}
+              />
+              <span
+                className={`font-sans font-medium text-[#5E4D6E] dark:text-[#B8A9C9] ${
+                  isCompact ? 'text-[11px]' : 'text-xs'
+                }`}
+              >
+                min
+              </span>
+            </label>
+
+            <button
+              type="button"
+              onClick={() => commitMinutes(minutes + 1)}
+              disabled={minutes >= MAX_SPEAK_MINUTES}
+              aria-label="Increase speaking timer by 1 minute"
+              className={`btn-spring ${stepButtonClass} rounded-full inline-flex items-center justify-center bg-[#18121E]/[0.055] dark:bg-white/[0.08] text-[#18121E] dark:text-[#FFF9F5] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#8B5CF6]/18`}
+            >
+              <Plus size={stepIconSize} />
+            </button>
+          </div>
         </div>
 
         {isExpanded && (
-          <div className="space-y-2.5 pt-2.5">
+          <div className="space-y-2.5 pt-3">
             <div className="flex items-center gap-2.5">
-              <span className="text-[11px] font-mono text-[#9B8CA8] dark:text-[#F8F4F9]/45 w-7 text-left shrink-0">
+              <span className="text-[11px] font-mono text-[#8D7B9E] dark:text-[#B8A9C9]/60 w-7 text-left shrink-0">
                 {MIN_SPEAK_MINUTES}m
               </span>
               <input
@@ -221,7 +215,7 @@ export default function SpeakTimerPicker({
                 className="speak-range-slider w-full cursor-pointer"
                 style={{ '--slider-progress': `${sliderProgress}%` }}
               />
-              <span className="text-[11px] font-mono text-[#9B8CA8] dark:text-[#F8F4F9]/45 w-8 text-right shrink-0">
+              <span className="text-[11px] font-mono text-[#8D7B9E] dark:text-[#B8A9C9]/60 w-8 text-right shrink-0">
                 {MAX_SPEAK_MINUTES}m
               </span>
             </div>
@@ -237,8 +231,8 @@ export default function SpeakTimerPicker({
                     aria-pressed={isActive}
                     className={`btn-spring flex-1 py-1 rounded-full text-xs font-mono font-medium transition-colors ${
                       isActive
-                        ? 'bg-[#E83F6F] text-[#F8F4F9] shadow-[0_4px_12px_rgba(232,63,111,0.32)]'
-                        : 'bg-[#18121E]/[0.05] dark:bg-white/[0.06] text-[#5C4E69] dark:text-[#F8F4F9]/70 hover:bg-[#18121E]/[0.09] dark:hover:bg-white/[0.12] hover:text-[#18121E] dark:hover:text-[#F8F4F9]'
+                        ? 'bg-gradient-to-r from-[#8B5CF6] to-[#E83F6F] text-[#FFF9F5] shadow-[0_4px_12px_rgba(232,63,111,0.3)]'
+                        : 'bg-[#18121E]/[0.05] dark:bg-white/[0.07] text-[#5E4D6E] dark:text-[#B8A9C9] hover:bg-[#8B5CF6]/15 hover:text-[#18121E] dark:hover:text-[#FFF9F5]'
                     }`}
                   >
                     {preset}m
